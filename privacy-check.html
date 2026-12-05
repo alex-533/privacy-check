@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Privacy Check — بررسی حریم خصوصی اتصال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0}
+:root{
+  --bg:#f2f4f6;--card:#ffffff;--card2:#f6f8f9;--ink:#101c26;--muted:#52687a;
+  --line:#dbe4ea;--accent:#0b7f96;--accent-ink:#ffffff;
+  --good:#2f6b1c;--good-bg:#e9f4e1;--warn:#9a5205;--warn-bg:#fcefd9;
+  --bad:#b02a21;--bad-bg:#fae6e3;--na:#5a6d7e;--na-bg:#edf1f4;
+  --sans:"Vazirmatn",-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  --display:"Vazirmatn",-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --radius:16px;--header-h:64px;
+}
+[dir="ltr"]{--sans:"Space Grotesk","Vazirmatn",-apple-system,"Segoe UI",Arial,sans-serif;--display:"Space Grotesk","Vazirmatn",-apple-system,"Segoe UI",Arial,sans-serif}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0a0f16;--card:#121a24;--card2:#0d141d;--ink:#edf3f8;--muted:#9db0c2;--line:#243242;--accent:#2fb3cc;--accent-ink:#06222b;
+  --good:#93cf74;--good-bg:#182a10;--warn:#f2ac55;--warn-bg:#33220c;--bad:#ff8478;--bad-bg:#331512;--na:#9db0c2;--na-bg:#1a2534}
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.75;font-size:16px}
+[dir="rtl"] body{line-height:1.9}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+button,[role="button"],select,summary{font:inherit}
+button{min-height:44px}
+.mono,[dir] .mono{font-family:var(--mono)}
+bdi.ip,.ip{direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:99;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
+.skip:focus{top:10px;color:var(--accent-ink)}
+/* ---------- sticky header ---------- */
+header.top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:0 18px;min-height:var(--header-h);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.wordmark{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.01em;white-space:nowrap}
+.wordmark span{color:var(--muted);font-weight:500}
+nav.anchors{display:flex;gap:2px;flex-wrap:wrap;margin-inline-start:auto}
+nav.anchors a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:9px 11px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center}
+nav.anchors a:hover{background:var(--card2)}
+nav.anchors a[aria-current="true"]{color:var(--accent)}
+@media(max-width:760px){nav.anchors{display:none}}
+.lang-switch{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.lang-switch button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:999px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:38px}
+.lang-switch button.active{background:var(--ink);color:var(--bg)}
+.btn{font-size:14.5px;font-weight:700;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:7px 14px;min-height:40px;font-size:13.5px}
+.btn[disabled]{opacity:.55;cursor:wait}
+/* ---------- layout ---------- */
+main{max-width:1120px;margin:0 auto;padding:26px 18px 8px}
+section.block{margin:0 0 34px;scroll-margin-top:84px}
+h2.sec{font-size:clamp(20px,3vw,25px);margin:0 0 6px;font-weight:800;letter-spacing:0}
+p.lede{color:var(--muted);margin:0 0 16px;font-size:15px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+/* ---------- verdict (the checker IS the hero) ---------- */
+.verdict{display:grid;grid-template-columns:1.25fr .75fr;overflow:hidden}
+@media(max-width:820px){.verdict{grid-template-columns:1fr}}
+.v-main{padding:26px 28px}
+.v-kicker{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:0 0 4px}
+h1.ip-line{margin:0;font-size:clamp(26px,4.6vw,40px);line-height:1.25;font-weight:800;word-break:break-all}
+.v-place{font-size:17px;font-weight:700;margin-top:8px}
+.v-isp{color:var(--muted);font-size:14.5px;margin-top:2px}
+.v-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.copy-msg{font-size:13px;color:var(--good);font-weight:700}
+.v-side{border-inline-start:1px solid var(--line);background:var(--card2);padding:26px 28px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+@media(max-width:820px){.v-side{border-inline-start:none;border-top:1px solid var(--line)}}
+.ring-row{display:flex;gap:18px;align-items:center}
+.ring{width:96px;height:96px;flex:none;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bgc{stroke:var(--line)}
+.ring .fgc{stroke:var(--accent);stroke-dasharray:264;stroke-dashoffset:264}
+@media(prefers-reduced-motion:no-preference){.ring .fgc{transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)}}
+.score-big{font-family:var(--display);font-size:40px;line-height:1;font-weight:700}
+.score-cap{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;margin-top:8px}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;font-style:normal}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.na{background:var(--na-bg);color:var(--na)}
+.pill.checking{background:var(--na-bg);color:var(--na)}
+.verdict-line{font-size:15px;line-height:1.85;margin:10px 0 0}
+.progress-note{font-size:13px;color:var(--muted);font-weight:700}
+.trust-line{font-size:13px;color:var(--muted);line-height:1.8;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.score-limit{font-size:13px;color:var(--muted);line-height:1.8}
+.stamp-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:13px;color:var(--muted)}
+.stale-tag{font-weight:800;color:var(--warn)}
+/* error banner */
+.errbar{display:none;border:1px solid var(--bad);background:var(--bad-bg);color:var(--ink);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.errbar.show{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.errbar b{color:var(--bad)}
+.errbar p{margin:0;font-size:14.5px;flex:1;min-width:220px}
+/* skeleton — same box, reserved space, no shimmer under reduced motion */
+.skel{display:inline-block;min-width:9ch;min-height:1em;border-radius:6px;background:var(--na-bg);color:transparent!important;user-select:none}
+.skel *{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.skel{animation:skpulse 1.6s ease-in-out infinite}}
+@keyframes skpulse{50%{opacity:.55}}
+/* ---------- channel cards ---------- */
+.channels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1020px){.channels{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.channels{grid-template-columns:1fr}}
+.chan{padding:18px 20px;display:flex;flex-direction:column;gap:7px;min-height:172px}
+.chan h3{margin:0;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chan .ev{font-size:14px;line-height:1.75;word-break:break-word}
+.chan .ev .mono{font-size:13px}
+.chan .next{font-size:13px;color:var(--muted);line-height:1.8;margin-top:auto}
+.chan .retry{align-self:flex-start}
+/* ---------- consistency ---------- */
+.consist{display:grid;gap:0;overflow:hidden}
+.crow{display:flex;gap:14px;align-items:baseline;padding:15px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.crow:first-child{border-top:none}
+.crow .what{font-weight:700;font-size:15px;min-width:170px}
+.crow .vals{font-size:14px;color:var(--muted);flex:1;min-width:200px}
+.crow .vals b{color:var(--ink)}
+/* ---------- deductions ---------- */
+.score-grid{display:grid;grid-template-columns:1fr;gap:12px}
+ul.deductions{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.deductions li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.7;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+ul.deductions li .pts{font-family:var(--mono);font-weight:700;color:var(--bad);white-space:nowrap;direction:ltr}
+ul.deductions li.clean .pts{color:var(--good)}
+ul.deductions li span small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.75}
+.prev-note{font-size:13.5px;color:var(--muted);margin-top:12px}
+/* ---------- snapshot ---------- */
+.snap{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.snap{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.snap{grid-template-columns:1fr}}
+.snap .cell{padding:18px 20px;min-height:104px}
+.snap .k{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.snap .v{font-size:17px;font-weight:700;word-break:break-word;line-height:1.5}
+.snap .v.mono{font-size:15.5px}
+.snap .s{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.75;word-break:break-word}
+/* ---------- details & tables ---------- */
+details.more{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}
+details.more summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+details.more summary::-webkit-details-marker{display:none}
+details.more .body{padding:0 20px 20px;overflow-x:auto}
+table.kv{width:100%;border-collapse:collapse;font-size:14px;min-width:300px}
+table.kv th,table.kv td{text-align:start;padding:9px 10px;vertical-align:top;border-top:1px solid var(--line)}
+table.kv th{width:34%;color:var(--muted);font-weight:600}
+table.kv td{font-family:var(--mono);font-size:13px;word-break:break-word}
+table.kv tr:first-child th,table.kv tr:first-child td{border-top:none}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.tables{grid-template-columns:1fr}}
+.tables .card{padding:18px 20px}
+.tables h3{margin:0 0 8px;font-size:15px}
+.flag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:999px;white-space:nowrap;font-weight:700}
+.flag.ok{background:var(--good-bg);color:var(--good)}
+.flag.warn{background:var(--warn-bg);color:var(--warn)}
+.flag.bad{background:var(--bad-bg);color:var(--bad)}
+.flag.na{background:var(--na-bg);color:var(--na)}
+/* ---------- how it works (static, replaces the pinned film) ---------- */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+.how .step{padding:20px 22px}
+.how .n{font-family:var(--display);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.how h3{margin:6px 0 8px;font-size:16.5px}
+.how p{margin:0;font-size:14px;color:var(--muted);line-height:1.85}
+/* ---------- tools ---------- */
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.tools{grid-template-columns:1fr}}
+.tool{padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.tool h3{margin:0;font-size:16px}
+.tool p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.85}
+.tool .out{font-family:var(--mono);font-size:12.5px;line-height:1.75;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left}
+[dir="rtl"] .tool .out{direction:ltr;text-align:left}
+.tool .out:empty::before{content:attr(data-empty);color:var(--muted);font-family:var(--sans)}
+.tool .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+/* ---------- articles & faq ---------- */
+.articles{display:grid;gap:12px}
+.articles article{padding:24px 26px}
+.articles h3{margin:0 0 10px;font-size:18px}
+.articles p{margin:0 0 12px;font-size:15px;line-height:1.95}
+.articles ul{margin:0 0 12px;padding-inline-start:20px;font-size:15px;line-height:1.95}
+.articles code{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.faq summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq .body{padding:0 20px 18px;font-size:14.5px;line-height:1.95;color:var(--muted)}
+.chev{color:var(--accent);font-family:var(--mono)}
+/* ---------- reveals: transform/opacity only, once ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+}
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:8px;background:var(--card2)}
+.foot{max-width:1120px;margin:0 auto;padding:32px 18px 38px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:24px}
+@media(max-width:820px){.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.foot{grid-template-columns:1fr}}
+.foot h4{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.foot a{text-decoration:none;font-size:14px;display:inline-block;padding:7px 0;min-height:36px}
+.foot p{font-size:13.5px;line-height:1.85;color:var(--muted);margin:0}
+.foot .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+#toTop{position:fixed;bottom:18px;inset-inline-end:18px;z-index:55;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.16);display:none}
+#toTop.show{display:block}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#verdictSec" data-i18n="skip">پرش به نتیجه بررسی</a>
+
+<header class="top">
+  <div class="top-in">
+    <div class="wordmark">PRIVACY <span>CHECK</span></div>
+    <nav class="anchors" aria-label="Sections">
+      <a href="#verdictSec" data-nav data-i18n="navVerdict">نتیجه</a>
+      <a href="#channelsSec" data-nav data-i18n="navChannels">کانال‌ها</a>
+      <a href="#detailsSec" data-nav data-i18n="navDetails">جزئیات</a>
+      <a href="#toolsSec" data-nav data-i18n="navTools">ابزارها</a>
+      <a href="#learnSec" data-nav data-i18n="navLearn">یادگیری</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language / زبان">
+      <button type="button" id="langFa" class="active">فارسی</button>
+      <button type="button" id="langEn">English</button>
+    </div>
+    <button class="btn small" type="button" id="rerunTop" data-i18n="rerun">بررسی دوباره</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======= VERDICT: first viewport, auto-run, no click needed ======= -->
+  <section class="block" id="verdictSec" aria-labelledby="verdictH">
+    <div class="errbar" id="errBar" role="alert">
+      <b data-i18n="errTitle">بررسی کامل نشد</b>
+      <p id="errText">—</p>
+      <button class="btn small" type="button" id="errRetry" data-i18n="tryAgain">تلاش دوباره</button>
+    </div>
+    <div class="card verdict">
+      <div class="v-main">
+        <p class="v-kicker" id="verdictH" data-i18n="yourIp">آی‌پی عمومی شما — همان چیزی که هر سایت می‌بیند</p>
+        <h1 class="ip-line"><bdi class="ip" id="stageIp"><span class="skel">000.000.000.000</span></bdi></h1>
+        <div class="v-place" id="stagePlace"><span class="skel">——————</span></div>
+        <div class="v-isp" id="stageProvider"><span class="skel">————————</span></div>
+        <div class="v-actions">
+          <button class="btn ghost" type="button" id="copyIp" data-i18n="copyIp">کپی آی‌پی</button>
+          <span class="copy-msg" id="copyMsg" role="status"></span>
+        </div>
+        <p class="trust-line" data-i18n="trustLine">این بررسی در همین زبانه انجام می‌شود: فقط جست‌وجوهای معمولی آی‌پی به سرویس‌های عمومی می‌رود — همان درخواستی که هر سایتی می‌بیند — و امتیاز همین‌جا محاسبه می‌شود. هیچ ردیاب یا اسکریپت تبلیغاتی‌ای در این صفحه بارگذاری نمی‌شود.</p>
+      </div>
+      <div class="v-side" aria-live="polite">
+        <div class="ring-row">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fgc" id="ringFg" cx="50" cy="50" r="42"/></svg>
+          <div>
+            <div class="score-big"><span id="heroScore">—</span><span style="font-size:20px;color:var(--muted)"> / ۱۰۰</span></div>
+            <div class="score-cap" data-i18n="scoreLabel">امتیاز سازگاری حریم خصوصی</div>
+            <span class="pill checking" id="riskChip"><i></i><span data-i18n="checking">در حال بررسی…</span></span>
+          </div>
+        </div>
+        <p class="verdict-line" id="scoreBlurb" data-i18n="runningLine">در حال خواندن اتصال شما — نتیجه هر کانال به‌محض آماده‌شدن نمایش داده می‌شود.</p>
+        <p class="progress-note" id="progressNote"></p>
+        <p class="score-limit" data-i18n="scoreLimit">این امتیاز فقط سازگاری سیگنال‌ها را می‌سنجد؛ ۱۰۰٪ هم یعنی «ناسازگاری‌ای دیده نشد»، نه «غیرقابل‌شناسایی‌بودن». هیچ تست مرورگری نمی‌تواند نبودِ همه نشت‌ها را ثابت کند.</p>
+        <div class="stamp-row">
+          <button class="btn" type="button" id="rerunBtn" data-i18n="rerun">بررسی دوباره</button>
+          <span id="checkedAt" data-i18n="notChecked">هنوز بررسی نشده</span>
+          <span class="stale-tag" id="staleTag" hidden data-i18n="stale">نتیجه قبلی — در حال بررسی تازه</span>
+        </div>
+        <p class="prev-note" id="prevNote" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= PER-CHANNEL VERDICTS ======= -->
+  <section class="block reveal" id="channelsSec" aria-labelledby="chanH">
+    <h2 class="sec" id="chanH" data-i18n="chanH">حکم هر کانال</h2>
+    <p class="lede" data-i18n="chanLede">یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.</p>
+    <div class="channels">
+      <article class="card chan" id="chanV4">
+        <h3>IPv4 <span class="pill checking" data-pill><i></i><span data-i18n="checkingS">در حال بررسی</span></span></h3>
+        <div class="ev" data-ev><span class="skel">000.000.000.000</span></div>
+        <p class="next" data-next></p>
+      </article>
+      <article class="card chan" id="chanV6">
+        <h3>IPv6 <span class="pill checking" data-pill><i></i><span data-i18n="checkingS">در حال بررسی</span></span></h3>
+        <div class="ev" data-ev><span class="skel">——————</span></div>
+        <p class="next" data-next></p>
+      </article>
+      <article class="card chan" id="chanDns">
+        <h3>DNS <span class="pill checking" data-pill><i></i><span data-i18n="checkingS">در حال بررسی</span></span></h3>
+        <div class="ev" data-ev><span class="skel">——————</span></div>
+        <p class="next" data-next></p>
+        <button class="btn ghost small retry" type="button" data-retry="dns" hidden data-i18n="tryAgain">تلاش دوباره</button>
+      </article>
+      <article class="card chan" id="chanRtc">
+        <h3>WebRTC <span class="pill checking" data-pill><i></i><span data-i18n="checkingS">در حال بررسی</span></span></h3>
+        <div class="ev" data-ev><span class="skel">——————</span></div>
+        <p class="next" data-next></p>
+        <button class="btn ghost small retry" type="button" data-retry="rtc" hidden data-i18n="tryAgain">تلاش دوباره</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======= CONSISTENCY (why the score is what it is) ======= -->
+  <section class="block reveal" id="consistSec" aria-labelledby="consistH">
+    <h2 class="sec" id="consistH" data-i18n="consistH">چرا این امتیاز؟ — سازگاری سیگنال‌ها</h2>
+    <p class="lede" data-i18n="consistLede">امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.</p>
+    <div class="card consist">
+      <div class="crow"><span class="what" data-i18n="cDns">کشور DNS در برابر آی‌پی</span><span class="vals" id="cDnsVals">—</span><span class="pill checking" id="cDnsPill"><i></i><span data-i18n="checkingS">در حال بررسی</span></span></div>
+      <div class="crow"><span class="what" data-i18n="cTz">منطقه زمانی در برابر آی‌پی</span><span class="vals" id="cTzVals">—</span><span class="pill checking" id="cTzPill"><i></i><span data-i18n="checkingS">در حال بررسی</span></span></div>
+      <div class="crow"><span class="what" data-i18n="cLang">زبان مرورگر در برابر آی‌پی</span><span class="vals" id="cLangVals">—</span><span class="pill checking" id="cLangPill"><i></i><span data-i18n="checkingS">در حال بررسی</span></span></div>
+    </div>
+    <div style="margin-top:14px">
+      <ul class="deductions" id="deductions"><li><span class="pts">···</span><span data-i18n="running">در حال اجرای بررسی‌ها…</span></li></ul>
+      <p class="prev-note" id="prevNote2" hidden></p>
+    </div>
+  </section>
+
+  <!-- ======= SNAPSHOT ======= -->
+  <section class="block reveal" aria-labelledby="snapH">
+    <h2 class="sec" id="snapH" data-i18n="snapH">اتصال شما، از نگاه اینترنت</h2>
+    <div class="snap">
+      <div class="card cell"><div class="k" data-i18n="publicIp">آی‌پی عمومی</div><div class="v mono" dir="ltr" id="sIp">…</div><div class="s" id="sIpType">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k" data-i18n="location">مکان</div><div class="v" id="sLoc">…</div><div class="s" id="sLocSub">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k" data-i18n="provider">ارائه‌دهنده</div><div class="v" id="sIsp">…</div><div class="s" id="sAsn">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k">DNS</div><div class="v mono" dir="ltr" style="font-size:15.5px" id="sDns">…</div><div class="s" id="sDnsSub">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k" data-i18n="system">سیستم</div><div class="v" id="sOs">…</div><div class="s" id="sOsSub">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k" data-i18n="browser">مرورگر</div><div class="v" id="sBrowser">…</div><div class="s" id="sBrowserSub">در حال شناسایی…</div></div>
+      <div class="card cell"><div class="k" data-i18n="city">شهر</div><div class="v" id="mCity">—</div><div class="s" data-i18n="cityNote">مکان در سطح شهر تقریبی است، نه GPS.</div></div>
+      <div class="card cell"><div class="k" data-i18n="region">استان / منطقه</div><div class="v" id="mRegion">—</div><div class="s" id="mPostalLine">—</div></div>
+      <div class="card cell"><div class="k" data-i18n="country">کشور</div><div class="v" id="mCountry">—</div><div class="s" id="mCcLine">—</div></div>
+    </div>
+  </section>
+
+  <!-- ======= DETAIL ======= -->
+  <section class="block" id="detailsSec">
+    <details class="more reveal" id="detailsBox"><summary><span data-i18n="fullDetail">جزئیات فنی کامل</span><span class="chev">+</span></summary><div class="body"><table class="kv" id="detailTable"><tbody></tbody></table></div></details>
+  </section>
+
+  <section class="block reveal" aria-labelledby="tablesH">
+    <h2 class="sec" id="tablesH" data-i18n="crossH">بررسی‌های تطبیقی</h2>
+    <div class="tables">
+      <div class="card"><h3 data-i18n="locNet">مکان و شبکه</h3><table class="kv"><tbody id="tLoc"></tbody></table></div>
+      <div class="card"><h3 data-i18n="timeT">زمان</h3><table class="kv"><tbody id="tTime"></tbody></table></div>
+      <div class="card"><h3 data-i18n="langT">زبان</h3><table class="kv"><tbody id="tLang"></tbody></table></div>
+      <div class="card"><h3 data-i18n="socialT">شبکه‌های اجتماعی</h3><table class="kv"><tbody id="tSocial"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ======= HOW THE CHECK WORKS (static cards — no pinned film) ======= -->
+  <section class="block reveal" aria-labelledby="howH">
+    <h2 class="sec" id="howH" data-i18n="howH">این بررسی چطور کار می‌کند؟</h2>
+    <div class="how">
+      <article class="card step"><div class="n">01 · IP</div><h3 data-i18n="j1t">آدرس شما، آشکار برای هر سایت</h3><p data-i18n="j1p">به‌محض اتصال، آی‌پی عمومی‌تان مثل آدرس برگشت روی هر بسته است و برای هر سایتی خواناست.</p></article>
+      <article class="card step"><div class="n">02 · DNS</div><h3 data-i18n="j2t">DNS داستان دوم را می‌گوید</h3><p data-i18n="j2p">حتی با تونل، پرس‌وجوهای DNS ممکن است از مسیر و کشور دیگری بروند. ناسازگاری این دو روایت همان جایی است که ناشناس‌ماندن می‌شکند.</p></article>
+      <article class="card step"><div class="n">03 · FP</div><h3 data-i18n="j3t">اثر انگشت، چهره مرورگر شما</h3><p data-i18n="j3p">در پایان مسیر، نوبت چهره دستگاه است: فونت‌ها، گرافیک، ساعت و زبان. بهترین دفاع، معمولی‌بودن و سازگار بودن همه این روایت‌هاست.</p></article>
+    </div>
+  </section>
+
+  <!-- ======= TOOLS (opt-in only) ======= -->
+  <section class="block reveal" id="toolsSec" aria-labelledby="toolsH">
+    <h2 class="sec" id="toolsH" data-i18n="toolsH">ابزارهای تست</h2>
+    <p class="lede" data-i18n="toolsLede">این ابزارها فقط وقتی اجرا می‌شوند که خودتان دکمه‌شان را بزنید — هیچ‌کدام خودکار اجرا نمی‌شوند.</p>
+    <div class="tools">
+      <div class="card tool"><h3 data-i18n="rtcH">تست نشت WebRTC</h3><p data-i18n="rtcP">WebRTC می‌تواند آدرس‌هایی را لو بدهد که VPN شما نمی‌بیند. این تست اتصال همتا باز می‌کند و همه آدرس‌های پیشنهادی مرورگر را فهرست می‌کند. آدرس‌های خصوصی (مثل 192.168…) و نام‌های .local نشت عمومی نیستند.</p><div class="out" id="outRtc" data-empty="هنوز اجرا نشده است." aria-live="polite"></div><div class="row"><button class="btn" type="button" id="runRtc" data-i18n="runTest">اجرای تست</button></div></div>
+      <div class="card tool"><h3 data-i18n="portsH">بررسی سرویس‌های محلی</h3><p data-i18n="portsP">چند پورت رایج روی همین دستگاه را بررسی می‌کند (سرورهای توسعه و داشبوردها). پاسخ سریع یعنی احتمالاً چیزی در حال شنیدن است؛ سکوت چیز زیادی را ثابت نمی‌کند.</p><div class="out" id="outPorts" data-empty="هنوز اجرا نشده است." aria-live="polite"></div><div class="row"><button class="btn" type="button" id="runPorts" data-i18n="probePorts">بررسی پورت‌ها</button></div></div>
+      <div class="card tool"><h3 data-i18n="cookieH">تست توکن ماندگار</h3><p data-i18n="cookieP">یک توکن تصادفی آزمایشی به‌صورت کوکی ذخیره می‌کند و ماندگاری‌اش را می‌سنجد. اگر توکن بازدید قبلی هنوز باشد، سایت‌ها هم می‌توانند این مرورگر را بشناسند.</p><div class="out" id="outCookie" data-empty="هنوز اجرا نشده است." aria-live="polite"></div><div class="row"><button class="btn" type="button" id="runCookie" data-i18n="plantToken">کاشت توکن آزمایشی</button><button class="btn ghost" type="button" id="clearCookie" data-i18n="clearToken">پاک کردن توکن</button></div></div>
+      <div class="card tool"><h3 data-i18n="techH">وضعیت فناوری‌های مرورگر</h3><p data-i18n="techP">فهرستی از کلیدهایی که اثر انگشت‌سازها می‌خوانند: جاوااسکریپت، کوکی، WebGL، Canvas، Do Not Track و نشانه‌های مسدودکننده تبلیغات.</p><div class="out" id="outTech" data-empty="هنوز اجرا نشده است." aria-live="polite"></div><div class="row"><button class="btn" type="button" id="runTech" data-i18n="rollCall">بررسی وضعیت</button></div></div>
+    </div>
+  </section>
+
+  <!-- ======= EDUCATION LAST ======= -->
+  <section class="block" id="learnSec" aria-labelledby="learnH">
+    <h2 class="sec reveal" id="learnH" data-i18n="learnH">این‌ها چطور کار می‌کنند؟</h2>
+    <div class="articles">
+      <article class="card reveal"><h3 data-i18n="a1h">آی‌پی شما مثل آدرس برگشت است</h3><p data-i18n="a1p1">هر اتصالی یک آی‌پی عمومی دارد چون پاسخ‌ها باید جایی برگردند. همین یک عدد، ارائه‌دهنده، شهری که ترافیک از آن وارد اینترنت می‌شود و نوع خط (خانگی، موبایل یا دیتاسنتر) را معمولاً مشخص می‌کند. سایت‌ها آن را به‌صورت پیش‌فرض ثبت می‌کنند و چون یک خانه معمولاً یک آی‌پی دارد، بیشتر «خانه» را مشخص می‌کند تا «شخص» را — که باز هم کافی است.</p><p data-i18n="a1p2">آی‌پی‌ها دو نسل دارند: IPv4 چهارعددی و IPv6 طولانی‌تر. خیلی از اتصال‌ها هر دو را دارند و ابزاری که فقط یکی را پنهان کند، هیچ‌کدام را پنهان نکرده است. آی‌پی هم ثابت نیست: با جابه‌جایی، ری‌استارت مودم یا تغییر شبکه عوض می‌شود؛ پس آن را یک برچسب مکانی تقریبی و متغیر بدانید.</p></article>
+      <article class="card reveal"><h3 data-i18n="a2h">VPN و پروکسی کجا نشت می‌کنند؟</h3><p data-i18n="a2p1">VPN آدرس برگشت را عوض می‌کند، اما سه کانال کناری معمولاً لو می‌دهند: DNS (پرس‌وجوهای نام دامنه هنوز از resolver ارائه‌دهنده برود)، WebRTC (زیرساخت تماس صوتی/تصویری که آدرس‌های کاندید جمع می‌کند) و قطع‌شدن لحظه‌ای تونل. پروکسی‌ها هم فقط ترافیک داخل محدوده‌شان را می‌برند و بقیه مستقیم می‌رود؛ پروکسی رایگان ناشناس هم می‌تواند خودش ناظر ترافیک شما باشد.</p><p data-i18n="a2p2">روش درست مقایسه: اول بدون VPN آی‌پی و resolver واقعی‌تان را همین‌جا ثبت کنید، بعد وصل شوید و «بررسی دوباره» را بزنید — نتیجه قبلی زیر امتیاز می‌ماند تا تغییر را ببینید. روی موبایل، وای‌فای و دیتای سیم‌کارت را جدا جدا تست کنید؛ این تست فقط مرورگر را می‌سنجد، نه بقیه برنامه‌ها را.</p></article>
+      <article class="card reveal"><h3 data-i18n="a3h">اثر انگشت مرورگر: چهره‌ای که نمی‌توانید بردارید</h3><p data-i18n="a3p1">حتی بدون کوکی، ترکیب user-agent، ابعاد صفحه، فونت‌ها، سخت‌افزار گرافیک، Canvas، منطقه زمانی و زبان‌ها شما را بین هزاران دستگاه متمایز می‌کند. برای همین این صفحه به «سازگاری» اهمیت می‌دهد: آی‌پی آلمان، ساعت شیکاگو و زبانی نامرتبط، شما را به‌یادماندنی‌تر می‌کند. بهترین حالت، معمولی‌بودن است: مرورگر رایج، زبان و ساعت سازگار با آی‌پی و DNS هم‌کشور با خروجی.</p></article>
+      <article class="card reveal"><h3 data-i18n="a4h">آی‌پی را روی دستگاه‌های خودتان پیدا کنید</h3><ul data-i18n-html="a4list"><li><b>ویندوز:</b> Settings → Network &amp; internet → اتصال شما → Properties</li><li><b>مک:</b> System Settings → Wi-Fi → Details</li><li><b>اندروید:</b> Settings → About phone → Status</li><li><b>آیفون:</b> Settings → Wi-Fi → علامت ⓘ کنار شبکه</li><li><b>مودم:</b> صفحه مدیریت مودم (اغلب 192.168.0.1) آی‌پی عمومی خانه را در بخش Status/WAN نشان می‌دهد.</li></ul><p data-i18n="a4p">تفاوت را یادتان باشد: آدرس داخل تنظیمات معمولاً «محلی» است و فقط داخل شبکه شما معنا دارد؛ آدرس «عمومی» همان عدد بالای این گزارش است که اینترنت می‌بیند.</p></article>
+    </div>
+  </section>
+
+  <section class="block faq reveal" aria-labelledby="faqH">
+    <h2 class="sec" id="faqH" data-i18n="faqH">پرسش‌ها</h2>
+    <details><summary><span data-i18n="q1">آیا امتیاز من جایی ذخیره یا ارسال می‌شود؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q1a">نه. جست‌وجوهای شناسایی آی‌پی درخواست‌های معمولی به سرویس‌های عمومی‌اند و امتیاز در همین تب محاسبه می‌شود و با بستن تب از بین می‌رود.</div></details>
+    <details><summary><span data-i18n="q2">چرا شهر من اشتباه است؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q2a">مکان از روی آی‌پی حدس زده می‌شود، نه از GPS دستگاه. اپراتورها ترافیک را از هاب‌های منطقه‌ای عبور می‌دهند و دیتابیس‌ها هم گاهی عقب‌اند. دقت معمولاً در حد شهر است، نه محله.</div></details>
+    <details><summary><span data-i18n="q3">آیا VPN امتیاز را ۱۰۰ می‌کند؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q3a">نه به‌تنهایی. VPN آی‌پی و ارائه‌دهنده را درست می‌کند، اما DNS، ساعت، زبان، WebRTC و اثر انگشت روی دستگاه شما می‌مانند. و حتی ۱۰۰ هم تضمین ناشناس‌ماندن نیست؛ فقط یعنی در این بررسی ناسازگاری‌ای دیده نشد.</div></details>
+    <details><summary><span data-i18n="q4">آیا سایت می‌تواند آی‌پی محلی (192.168…) مرا ببیند؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q4a">صفحات معمولی نمی‌توانند مستقیم بخوانند. WebRTC قبلاً آن را لو می‌داد؛ مرورگرهای جدید بیشتر آن را پشت نام‌های تصادفی mDNS پنهان می‌کنند. تست WebRTC بالا دقیقاً نشان می‌دهد مرورگر شما الان چه چیزی عرضه می‌کند — و آدرس خصوصی یا نام .local به‌تنهایی نشت عمومی محسوب نمی‌شود.</div></details>
+    <details><summary><span data-i18n="q5">مفیدترین اصلاح واحد چیست؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q5a">روایت‌هایتان را سازگار کنید: DNS هم‌کشور با اتصال/تونل، منطقه زمانی سازگار با مکان آی‌پی و پرهیز از پیکربندی عجیب مرورگر. سازگاری از ابزارهای عجیب مهم‌تر است.</div></details>
+    <details><summary><span data-i18n="q6">پنهان‌کردن آی‌پی قانونی است؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q6a">استفاده از VPN/پروکسی در بیشتر کشورها قانونی است، هرچند بعضی کشورها آن را محدود می‌کنند. این صفحه ابزار اندازه‌گیری است، نه مشاوره حقوقی.</div></details>
+    <details><summary><span data-i18n="q7">نتیجه تمیز یعنی هیچ نشتی ندارم؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q7a">نه. این تست فقط چیزی را می‌بیند که مرورگر نشان می‌دهد؛ برای دیدن همه ترافیک دستگاه، باید در سطح شبکه (مثلاً با ضبط بسته‌ها) بررسی کرد. بعد از هر تغییر در VPN، مرورگر یا سیستم‌عامل، هر چهار کانال را دوباره تست کنید — و اگر نتیجه‌ای عجیب دیدید، در یک زبانه تازه دوباره بگیرید، چون زبانه قدیمی ممکن است آدرس قبل از VPN را نگه داشته باشد.</div></details>
+  </section>
+</main>
+
+<footer><div class="foot">
+  <div><h4>Privacy Check</h4><p data-i18n="footAbout">بررسی سازگاری اتصال در همین زبانه؛ بدون ردیاب، بدون تبلیغ.</p></div>
+  <div><h4 data-i18n="footReport">گزارش</h4><ul><li><a href="#verdictSec" data-i18n="fScore">امتیاز سازگاری</a></li><li><a href="#channelsSec" data-i18n="fChan">حکم کانال‌ها</a></li><li><a href="#detailsSec" data-i18n="fDetail">جزئیات فنی</a></li><li><a href="#consistSec" data-i18n="fCross">سازگاری سیگنال‌ها</a></li></ul></div>
+  <div><h4 data-i18n="footTools">ابزارها</h4><ul><li><a href="#toolsSec">WebRTC</a></li><li><a href="#toolsSec" data-i18n="fPorts">بررسی سرویس محلی</a></li><li><a href="#toolsSec" data-i18n="fCookie">تست توکن</a></li><li><a href="#toolsSec" data-i18n="fTech">وضعیت فناوری</a></li></ul></div>
+  <div><h4 data-i18n="footLearn">یادگیری</h4><ul><li><a href="#learnSec" data-i18n="fIp">آی‌پی شما</a></li><li><a href="#learnSec" data-i18n="fVpn">نشت VPN و پروکسی</a></li><li><a href="#learnSec" data-i18n="fFinger">اثر انگشت</a></li><li><a href="#faqH" data-i18n="faqH">پرسش‌ها</a></li></ul></div>
+  <div class="fine"><span id="footStamp">—</span><span data-i18n="fineNote">مکان‌یابی آی‌پی تقریبی و در حد شهر است.</span></div>
+</div></footer>
+<button id="toTop" type="button" aria-label="Back to top / بازگشت به بالا">↑</button>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var lang='fa';
+var EN={
+skip:"Skip to the result",navVerdict:"Result",navChannels:"Channels",navDetails:"Details",navTools:"Tools",navLearn:"Learn",
+yourIp:"Your public IP — what every site sees",copyIp:"Copy IP",copied:"Copied ✓",
+trustLine:"This check runs in this tab: the only requests are ordinary IP lookups to public services — the same request any website sees — and the score is computed here. No tracker or advertising script is loaded on this page.",
+scoreLabel:"Privacy consistency score",checking:"Checking…",checkingS:"Checking",runningLine:"Reading your connection — each channel appears as soon as it resolves.",
+scoreLimit:"This score measures signal consistency only; even 100% means “no inconsistency found”, not “impossible to identify”. No browser test can prove the absence of every leak.",
+notChecked:"Not checked yet",stale:"Previous result — re-checking",rerun:"Check again",tryAgain:"Try again",
+errTitle:"The check did not finish",errIpFail:"The address lookup did not answer in time. Your connection or the lookup service may be unreachable — the last good result, if any, is still shown below.",
+chanH:"Verdict per channel",chanLede:"A connection can leak through four channels. Each card gives one clear verdict: the status, the decisive evidence, and the next step.",
+consistH:"Why this score? — signal consistency",consistLede:"The score starts at 100 and loses points for each inconsistency. These three rows explain the biggest deductions.",
+cDns:"DNS country vs IP",cTz:"Time zone vs IP",cLang:"Browser language vs IP",
+running:"Running the checks…",
+snapH:"Your connection, as the internet sees it",publicIp:"Public IP address",location:"Location",provider:"Provider",system:"System",browser:"Browser",
+city:"City",region:"Region / State",country:"Country",cityNote:"City-level location is approximate, not GPS.",
+fullDetail:"Full technical detail",crossH:"Cross-checks",locNet:"Location & network",timeT:"Time",langT:"Language",socialT:"Social networks",
+howH:"How this check works",j1t:"Your address, open to every site",j1p:"The moment you connect, your public IP rides on every packet like a return address, readable by every site you visit.",
+j2t:"DNS tells a second story",j2p:"Even behind a tunnel, DNS queries can travel a different road and a different country. Where the two stories disagree is exactly where anonymity breaks.",
+j3t:"The fingerprint is your browser's face",j3p:"At the end of the road comes the device's face: fonts, graphics, clock and language. The best defence is looking ordinary and keeping every story consistent.",
+toolsH:"Bench tools",toolsLede:"These tools run only when you press their button — none of them runs automatically.",
+rtcH:"WebRTC leak test",rtcP:"WebRTC can reveal network addresses your VPN never sees. This opens a peer connection and lists every address candidate your browser offers up. Private addresses (like 192.168…) and .local names are not a public leak.",runTest:"Run test",
+portsH:"Local service probe",portsP:"Probes a handful of common ports on this device itself (development servers, dashboards). A fast answer suggests something is listening; silence proves little.",probePorts:"Probe ports",
+cookieH:"Persistent-token test",cookieP:"Stores one random test token as a cookie, then checks whether it survives. If a token from an earlier visit is still here, sites can recognise this browser the same way.",plantToken:"Plant test token",clearToken:"Clear token",
+techH:"Browser technology status",techP:"A roll-call of the switches fingerprinters read: JavaScript, cookies, WebGL, canvas, Do Not Track, ad-blocker signals and more.",rollCall:"Take roll-call",
+learnH:"How this all works",
+a1h:"Your IP address is a return address",a1p1:"Every connection carries a public IP, because replies need somewhere to go. That number usually identifies your provider, the city your traffic enters the internet from, and whether you are on a home line, mobile network or data-centre machine. Sites log it by default; because households share one address, it tends to identify a home rather than a person — which is still plenty.",
+a1p2:"Addresses come in two generations: IPv4 and the longer IPv6. Many connections carry both, and hiding only one hides neither. Your address also changes — providers rotate it, phones pick up a new one, a router reboot can hand you a fresh number. Treat it as a rough, shifting location tag.",
+a2h:"Where VPNs and proxies actually leak",a2p1:"A VPN moves your return address, but three side channels give it away: DNS queries still going to your provider, WebRTC gathering candidate addresses for calls, and the tunnel briefly dropping. Proxies leak differently — anything outside their scope travels direct, and a free proxy operator can read unencrypted traffic passing through.",
+a2p2:"The right way to compare: record your real IP and resolver here before connecting, then connect and press “Check again” — the previous result stays under the score so you can see what changed. On a phone, test Wi-Fi and cellular separately; this test covers the browser only, not other apps.",
+a3h:"Fingerprinting: the face your browser can't take off",a3p1:"Block every cookie and a tracker can still recognise you from the combination of user-agent, screen geometry, fonts, graphics hardware, canvas drawing, time zone and languages. That is why consistency matters more than concealment: a Berlin IP, a Chicago clock and an unrelated language make you more memorable, not less. Aim to look typical, not invisible.",
+a4h:"Finding your address on your own devices",a4list:"<li><b>Windows:</b> Settings → Network & internet → your connection → Properties</li><li><b>macOS:</b> System Settings → Wi-Fi → Details</li><li><b>Android:</b> Settings → About phone → Status</li><li><b>iPhone:</b> Settings → Wi-Fi → ⓘ beside your network</li><li><b>Router:</b> admin page (often 192.168.0.1) shows the household public address on Status/WAN.</li>",a4p:"Remember the split: the address in those settings is usually the local one, meaningful only inside your network. The public one — the return address the internet sees — is the number in this report.",
+faqH:"Questions",
+q1:"Is my score stored or sent anywhere?",q1a:"No. The lookups are ordinary requests to public IP services — they see the same address any website would. The score is computed in this tab and leaves with the tab.",
+q2:"Why does my city look wrong?",q2a:"Location is inferred from the address, not measured from your device. Providers route traffic through regional hubs and databases lag behind reassignments. Accuracy is city-level at best.",
+q3:"Does a VPN make this score 100?",q3a:"Not by itself. A tunnel fixes the address and provider, but resolver country, clock, language, WebRTC and fingerprint stay on your device. And even 100 is not a guarantee of anonymity — it only means no inconsistency was found in this check.",
+q4:"Can a site see my local (192.168…) address?",q4a:"Ordinary pages can't read it directly. WebRTC used to hand it out; modern browsers mask it behind randomised mDNS names in most cases. The WebRTC test above shows what your browser currently offers — and a private address or .local name alone is not a public leak.",
+q5:"What's the single most useful fix?",q5a:"Make your stories agree: DNS in the same country as your connection/exit, time zone consistent with your IP location, and a non-exotic browser setup. Consistency beats gadgetry.",
+q6:"Is hiding my IP address legal?",q6a:"Using a VPN or proxy is legal in most countries, though a few restrict the tools. This page is a measuring instrument, not legal advice.",
+q7:"Does a clean result mean I have no leaks?",q7a:"No. This test sees only what the browser exposes; seeing everything a device sends takes a network-level check such as a packet capture. Re-run all four channels after any VPN, browser or OS change — and if a result looks odd, retest in a fresh tab, because an old tab can keep a pre-VPN address.",
+footAbout:"Connection consistency check, in this tab — no trackers, no ads.",footReport:"Report",fScore:"Consistency score",fChan:"Channel verdicts",fDetail:"Full technical detail",fCross:"Signal consistency",footTools:"Bench tools",fPorts:"Local service probe",fCookie:"Persistent-token test",fTech:"Technology status",footLearn:"Learn",fIp:"Your IP address",fVpn:"VPN & proxy leaks",fFinger:"Fingerprinting",fineNote:"IP geolocation is approximate, city-level."
+};
+var FA={
+skip:"پرش به نتیجه بررسی",navVerdict:"نتیجه",navChannels:"کانال‌ها",navDetails:"جزئیات",navTools:"ابزارها",navLearn:"یادگیری",
+yourIp:"آی‌پی عمومی شما — همان چیزی که هر سایت می‌بیند",copyIp:"کپی آی‌پی",copied:"کپی شد ✓",
+trustLine:"این بررسی در همین زبانه انجام می‌شود: فقط جست‌وجوهای معمولی آی‌پی به سرویس‌های عمومی می‌رود — همان درخواستی که هر سایتی می‌بیند — و امتیاز همین‌جا محاسبه می‌شود. هیچ ردیاب یا اسکریپت تبلیغاتی‌ای در این صفحه بارگذاری نمی‌شود.",
+scoreLabel:"امتیاز سازگاری حریم خصوصی",checking:"در حال بررسی…",checkingS:"در حال بررسی",runningLine:"در حال خواندن اتصال شما — نتیجه هر کانال به‌محض آماده‌شدن نمایش داده می‌شود.",
+scoreLimit:"این امتیاز فقط سازگاری سیگنال‌ها را می‌سنجد؛ ۱۰۰٪ هم یعنی «ناسازگاری‌ای دیده نشد»، نه «غیرقابل‌شناسایی‌بودن». هیچ تست مرورگری نمی‌تواند نبودِ همه نشت‌ها را ثابت کند.",
+notChecked:"هنوز بررسی نشده",stale:"نتیجه قبلی — در حال بررسی تازه",rerun:"بررسی دوباره",tryAgain:"تلاش دوباره",
+errTitle:"بررسی کامل نشد",errIpFail:"جست‌وجوی آدرس به‌موقع پاسخ نداد. اتصال شما یا سرویس جست‌وجو در دسترس نیست — اگر نتیجه خوبی از قبل هست، پایین‌تر همچنان نمایش داده می‌شود.",
+chanH:"حکم هر کانال",chanLede:"یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.",
+consistH:"چرا این امتیاز؟ — سازگاری سیگنال‌ها",consistLede:"امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.",
+cDns:"کشور DNS در برابر آی‌پی",cTz:"منطقه زمانی در برابر آی‌پی",cLang:"زبان مرورگر در برابر آی‌پی",
+running:"در حال اجرای بررسی‌ها…",
+snapH:"اتصال شما، از نگاه اینترنت",publicIp:"آی‌پی عمومی",location:"مکان",provider:"ارائه‌دهنده",system:"سیستم",browser:"مرورگر",
+city:"شهر",region:"استان / منطقه",country:"کشور",cityNote:"مکان در سطح شهر تقریبی است، نه GPS.",
+fullDetail:"جزئیات فنی کامل",crossH:"بررسی‌های تطبیقی",locNet:"مکان و شبکه",timeT:"زمان",langT:"زبان",socialT:"شبکه‌های اجتماعی",
+howH:"این بررسی چطور کار می‌کند؟",j1t:"آدرس شما، آشکار برای هر سایت",j1p:"به‌محض اتصال، آی‌پی عمومی‌تان مثل آدرس برگشت روی هر بسته است و برای هر سایتی خواناست.",
+j2t:"DNS داستان دوم را می‌گوید",j2p:"حتی با تونل، پرس‌وجوهای DNS ممکن است از مسیر و کشور دیگری بروند. ناسازگاری این دو روایت همان جایی است که ناشناس‌ماندن می‌شکند.",
+j3t:"اثر انگشت، چهره مرورگر شما",j3p:"در پایان مسیر، نوبت چهره دستگاه است: فونت‌ها، گرافیک، ساعت و زبان. بهترین دفاع، معمولی‌بودن و سازگار بودن همه این روایت‌هاست.",
+toolsH:"ابزارهای تست",toolsLede:"این ابزارها فقط وقتی اجرا می‌شوند که خودتان دکمه‌شان را بزنید — هیچ‌کدام خودکار اجرا نمی‌شوند.",
+rtcH:"تست نشت WebRTC",rtcP:"WebRTC می‌تواند آدرس‌هایی را لو بدهد که VPN شما نمی‌بیند. این تست اتصال همتا باز می‌کند و همه آدرس‌های پیشنهادی مرورگر را فهرست می‌کند. آدرس‌های خصوصی (مثل 192.168…) و نام‌های .local نشت عمومی نیستند.",runTest:"اجرای تست",
+portsH:"بررسی سرویس‌های محلی",portsP:"چند پورت رایج روی همین دستگاه را بررسی می‌کند (سرورهای توسعه و داشبوردها). پاسخ سریع یعنی احتمالاً چیزی در حال شنیدن است؛ سکوت چیز زیادی را ثابت نمی‌کند.",probePorts:"بررسی پورت‌ها",
+cookieH:"تست توکن ماندگار",cookieP:"یک توکن تصادفی آزمایشی به‌صورت کوکی ذخیره می‌کند و ماندگاری‌اش را می‌سنجد. اگر توکن بازدید قبلی هنوز باشد، سایت‌ها هم می‌توانند این مرورگر را بشناسند.",plantToken:"کاشت توکن آزمایشی",clearToken:"پاک کردن توکن",
+techH:"وضعیت فناوری‌های مرورگر",techP:"فهرستی از کلیدهایی که اثر انگشت‌سازها می‌خوانند: جاوااسکریپت، کوکی، WebGL، Canvas، Do Not Track و نشانه‌های مسدودکننده تبلیغات.",rollCall:"بررسی وضعیت",
+learnH:"این‌ها چطور کار می‌کنند؟",
+a1h:"آی‌پی شما مثل آدرس برگشت است",a1p1:"هر اتصالی یک آی‌پی عمومی دارد چون پاسخ‌ها باید جایی برگردند. همین یک عدد، ارائه‌دهنده، شهری که ترافیک از آن وارد اینترنت می‌شود و نوع خط (خانگی، موبایل یا دیتاسنتر) را معمولاً مشخص می‌کند. سایت‌ها آن را به‌صورت پیش‌فرض ثبت می‌کنند و چون یک خانه معمولاً یک آی‌پی دارد، بیشتر «خانه» را مشخص می‌کند تا «شخص» را — که باز هم کافی است.",
+a1p2:"آی‌پی‌ها دو نسل دارند: IPv4 چهارعددی و IPv6 طولانی‌تر. خیلی از اتصال‌ها هر دو را دارند و ابزاری که فقط یکی را پنهان کند، هیچ‌کدام را پنهان نکرده است. آی‌پی هم ثابت نیست: با جابه‌جایی، ری‌استارت مودم یا تغییر شبکه عوض می‌شود؛ پس آن را یک برچسب مکانی تقریبی و متغیر بدانید.",
+a2h:"VPN و پروکسی کجا نشت می‌کنند؟",a2p1:"VPN آدرس برگشت را عوض می‌کند، اما سه کانال کناری معمولاً لو می‌دهند: DNS (پرس‌وجوهای نام دامنه هنوز از resolver ارائه‌دهنده برود)، WebRTC (زیرساخت تماس صوتی/تصویری که آدرس‌های کاندید جمع می‌کند) و قطع‌شدن لحظه‌ای تونل. پروکسی‌ها هم فقط ترافیک داخل محدوده‌شان را می‌برند و بقیه مستقیم می‌رود؛ پروکسی رایگان ناشناس هم می‌تواند خودش ناظر ترافیک شما باشد.",
+a2p2:"روش درست مقایسه: اول بدون VPN آی‌پی و resolver واقعی‌تان را همین‌جا ثبت کنید، بعد وصل شوید و «بررسی دوباره» را بزنید — نتیجه قبلی زیر امتیاز می‌ماند تا تغییر را ببینید. روی موبایل، وای‌فای و دیتای سیم‌کارت را جدا جدا تست کنید؛ این تست فقط مرورگر را می‌سنجد، نه بقیه برنامه‌ها را.",
+a3h:"اثر انگشت مرورگر: چهره‌ای که نمی‌توانید بردارید",a3p1:"حتی بدون کوکی، ترکیب user-agent، ابعاد صفحه، فونت‌ها، سخت‌افزار گرافیک، Canvas، منطقه زمانی و زبان‌ها شما را بین هزاران دستگاه متمایز می‌کند. برای همین این صفحه به «سازگاری» اهمیت می‌دهد: آی‌پی آلمان، ساعت شیکاگو و زبانی نامرتبط، شما را به‌یادماندنی‌تر می‌کند. بهترین حالت، معمولی‌بودن است: مرورگر رایج، زبان و ساعت سازگار با آی‌پی و DNS هم‌کشور با خروجی.",
+a4h:"آی‌پی را روی دستگاه‌های خودتان پیدا کنید",a4list:"<li><b>ویندوز:</b> Settings → Network &amp; internet → اتصال شما → Properties</li><li><b>مک:</b> System Settings → Wi-Fi → Details</li><li><b>اندروید:</b> Settings → About phone → Status</li><li><b>آیفون:</b> Settings → Wi-Fi → علامت ⓘ کنار شبکه</li><li><b>مودم:</b> صفحه مدیریت مودم (اغلب 192.168.0.1) آی‌پی عمومی خانه را در بخش Status/WAN نشان می‌دهد.</li>",a4p:"تفاوت را یادتان باشد: آدرس داخل تنظیمات معمولاً «محلی» است و فقط داخل شبکه شما معنا دارد؛ آدرس «عمومی» همان عدد بالای این گزارش است که اینترنت می‌بیند.",
+faqH:"پرسش‌ها",
+q1:"آیا امتیاز من جایی ذخیره یا ارسال می‌شود؟",q1a:"نه. جست‌وجوهای شناسایی آی‌پی درخواست‌های معمولی به سرویس‌های عمومی‌اند و امتیاز در همین تب محاسبه می‌شود و با بستن تب از بین می‌رود.",
+q2:"چرا شهر من اشتباه است؟",q2a:"مکان از روی آی‌پی حدس زده می‌شود، نه از GPS دستگاه. اپراتورها ترافیک را از هاب‌های منطقه‌ای عبور می‌دهند و دیتابیس‌ها هم گاهی عقب‌اند. دقت معمولاً در حد شهر است، نه محله.",
+q3:"آیا VPN امتیاز را ۱۰۰ می‌کند؟",q3a:"نه به‌تنهایی. VPN آی‌پی و ارائه‌دهنده را درست می‌کند، اما DNS، ساعت، زبان، WebRTC و اثر انگشت روی دستگاه شما می‌مانند. و حتی ۱۰۰ هم تضمین ناشناس‌ماندن نیست؛ فقط یعنی در این بررسی ناسازگاری‌ای دیده نشد.",
+q4:"آیا سایت می‌تواند آی‌پی محلی (192.168…) مرا ببیند؟",q4a:"صفحات معمولی نمی‌توانند مستقیم بخوانند. WebRTC قبلاً آن را لو می‌داد؛ مرورگرهای جدید بیشتر آن را پشت نام‌های تصادفی mDNS پنهان می‌کنند. تست WebRTC بالا دقیقاً نشان می‌دهد مرورگر شما الان چه چیزی عرضه می‌کند — و آدرس خصوصی یا نام .local به‌تنهایی نشت عمومی محسوب نمی‌شود.",
+q5:"مفیدترین اصلاح واحد چیست؟",q5a:"روایت‌هایتان را سازگار کنید: DNS هم‌کشور با اتصال/تونل، منطقه زمانی سازگار با مکان آی‌پی و پرهیز از پیکربندی عجیب مرورگر. سازگاری از ابزارهای عجیب مهم‌تر است.",
+q6:"پنهان‌کردن آی‌پی قانونی است؟",q6a:"استفاده از VPN/پروکسی در بیشتر کشورها قانونی است، هرچند بعضی کشورها آن را محدود می‌کنند. این صفحه ابزار اندازه‌گیری است، نه مشاوره حقوقی.",
+q7:"نتیجه تمیز یعنی هیچ نشتی ندارم؟",q7a:"نه. این تست فقط چیزی را می‌بیند که مرورگر نشان می‌دهد؛ برای دیدن همه ترافیک دستگاه، باید در سطح شبکه (مثلاً با ضبط بسته‌ها) بررسی کرد. بعد از هر تغییر در VPN، مرورگر یا سیستم‌عامل، هر چهار کانال را دوباره تست کنید — و اگر نتیجه‌ای عجیب دیدید، در یک زبانه تازه دوباره بگیرید، چون زبانه قدیمی ممکن است آدرس قبل از VPN را نگه داشته باشد.",
+footAbout:"بررسی سازگاری اتصال در همین زبانه؛ بدون ردیاب، بدون تبلیغ.",footReport:"گزارش",fScore:"امتیاز سازگاری",fChan:"حکم کانال‌ها",fDetail:"جزئیات فنی",fCross:"سازگاری سیگنال‌ها",footTools:"ابزارها",fPorts:"بررسی سرویس محلی",fCookie:"تست توکن",fTech:"وضعیت فناوری",footLearn:"یادگیری",fIp:"آی‌پی شما",fVpn:"نشت VPN و پروکسی",fFinger:"اثر انگشت",fineNote:"مکان‌یابی آی‌پی تقریبی و در حد شهر است."
+};
+function dict(){return lang==='fa'?FA:EN}
+function tr(fa,en){return lang==='fa'?fa:en}
+/* Persian digits for prose numbers; technical values stay Latin (handled by callers). */
+function num(n){var s=String(n);if(lang!=='fa')return s;return s.replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d]})}
+function applyLang(l){
+  lang=l;document.documentElement.lang=l;document.documentElement.dir=(l==='fa'?'rtl':'ltr');
+  document.title=tr("Privacy Check — بررسی حریم خصوصی اتصال","Privacy Check — connection privacy check");
+  $("langFa").classList.toggle("active",l==='fa');$("langEn").classList.toggle("active",l==='en');
+  var d=dict();
+  document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){var k=el.getAttribute("data-i18n-html");if(d[k])el.innerHTML=d[k]});
+  document.querySelectorAll(".tool .out").forEach(function(o){o.setAttribute("data-empty",tr("هنوز اجرا نشده است.","Not run yet."))});
+  render();
+}
+$("langFa").addEventListener("click",function(){applyLang('fa')});
+$("langEn").addEventListener("click",function(){applyLang('en')});
+
+/* ================= state ================= */
+var state={ip:null,city:null,country:null,countryCode:null,region:null,postal:null,isp:null,org:null,asn:null,tz:null,lat:null,lon:null,
+  dnsIp:null,dnsGeo:null,dnsCountryCode:null,dnsState:"idle", /* idle|checking|done|error|empty */
+  rtcCandidates:[],rtcPublic:[],rtcPrivate:[],rtcState:"idle",rtcSupported:true,
+  ipState:"idle",checkedAt:null,score:null,deductions:[],prev:null};
+var running=false;
+
+function fetchJson(url,ms){return new Promise(function(res,rej){var c=new AbortController();var t=setTimeout(function(){c.abort()},ms||6000);fetch(url,{signal:c.signal,credentials:"omit"}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(res,rej)})}
+function esc(s){return String(s==null?"—":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function isV6(ip){return ip&&ip.indexOf(":")>-1}
+function isPrivate(a){return /^192\.168\./.test(a)||/^10\./.test(a)||/^172\.(1[6-9]|2\d|3[01])\./.test(a)||/\.local$/.test(a)||/^fe80:/i.test(a)}
+function parseUA(){var ua=navigator.userAgent||"",os="Unknown",br="Unknown",brSub="",osSub="Platform: "+(navigator.platform||"—");if(/Windows NT 10/.test(ua))os="Windows 10 / 11";else if(/Android ([0-9.]+)/.test(ua))os="Android "+RegExp.$1;else if(/(iPhone|iPad)/.test(ua)){var m=ua.match(/OS (\d+)[_.](\d+)/);os="iOS"+(m?" "+m[1]+"."+m[2]:"")}else if(/Mac OS X (\d+)[_.](\d+)/.test(ua))os="macOS "+RegExp.$1+"."+RegExp.$2;else if(/Linux/.test(ua))os="Linux";else if(/Windows/.test(ua))os="Windows";if(/Edg\/([0-9.]+)/.test(ua)){br="Microsoft Edge";brSub="Version "+RegExp.$1}else if(/OPR\/([0-9.]+)/.test(ua)){br="Opera";brSub="Version "+RegExp.$1}else if(/Firefox\/([0-9.]+)/.test(ua)){br="Firefox";brSub="Version "+RegExp.$1}else if(/Chrome\/([0-9.]+)/.test(ua)){br="Chrome";brSub="Version "+RegExp.$1}else if(/Version\/([0-9.]+).*Safari/.test(ua)){br="Safari";brSub="Version "+RegExp.$1}return{os:os,osSub:osSub,br:br,brSub:brSub,ua:ua}}
+function probeRTC(timeoutMs){return new Promise(function(done){var found={},pub={},priv={};var RTC=window.RTCPeerConnection||window.webkitRTCPeerConnection;if(!RTC){done({all:[],pub:[],priv:[],supported:false});return}var pc;try{pc=new RTC({iceServers:[{urls:"stun:stun.l.google.com:19302"}]})}catch(e){done({all:[],pub:[],priv:[],supported:false});return}var fin=false;function finish(){if(fin)return;fin=true;try{pc.close()}catch(e){}done({all:Object.keys(found),pub:Object.keys(pub),priv:Object.keys(priv),supported:true})}pc.onicecandidate=function(ev){if(!ev.candidate){finish();return}var p=(ev.candidate.candidate||"").split(" ");var addr=p[4],typ=p[7];if(addr){found[addr]=true;if(isPrivate(addr))priv[addr]=true;else if(typ==="srflx")pub[addr]=true}};try{pc.createDataChannel("probe");pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).catch(function(){finish()})}catch(e){finish()}setTimeout(finish,timeoutMs||3500)})}
+function canvasHash(){try{var c=document.createElement("canvas");c.width=240;c.height=60;var x=c.getContext("2d");x.fillStyle="#f5f7fa";x.fillRect(0,0,240,60);x.fillStyle="#941c52";x.font="18px 'Courier New'";x.fillText("privacy-check",8,26);x.fillStyle="rgba(28,10,52,.7)";x.beginPath();x.arc(200,30,16,0,7);x.fill();var d=c.toDataURL();var h=0;for(var i=0;i<d.length;i++){h=((h<<5)-h+d.charCodeAt(i))|0}return("0000000"+(h>>>0).toString(16)).slice(-8)}catch(e){return"blocked"}}
+function webglInfo(){try{var c=document.createElement("canvas");var gl=c.getContext("webgl")||c.getContext("experimental-webgl");if(!gl)return{ok:false,renderer:"—",vendor:"—"};var ext=gl.getExtension("WEBGL_debug_renderer_info");return{ok:true,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR)}}catch(e){return{ok:false,renderer:"—",vendor:"—"}}}
+function lookupIP(){return fetchJson("https://ipwho.is/",6000).then(function(d){if(!d||!d.ip)throw new Error("empty");return{ip:d.ip,city:d.city,country:d.country,cc:d.country_code,region:d.region,postal:d.postal||null,isp:(d.connection&&d.connection.isp)||null,org:(d.connection&&d.connection.org)||null,asn:(d.connection&&d.connection.asn)?("AS"+d.connection.asn):null,tz:(d.timezone&&d.timezone.id)||null,lat:d.latitude,lon:d.longitude}}).catch(function(){return fetchJson("https://ipapi.co/json/",6000).then(function(d){if(!d||!d.ip)throw new Error("empty");return{ip:d.ip,city:d.city,country:d.country_name,cc:d.country_code,region:d.region,postal:d.postal||null,isp:d.org,org:d.org,asn:d.asn,tz:d.timezone,lat:d.latitude,lon:d.longitude}})}).catch(function(){return fetchJson("https://api.ip.sb/geoip",6000).then(function(d){if(!d||!d.ip)throw new Error("empty");return{ip:d.ip,city:d.city,country:d.country,cc:d.country_code,region:d.region,postal:d.zip_code||null,isp:d.isp,org:d.organization,asn:d.asn?("AS"+d.asn):null,tz:d.timezone,lat:d.latitude,lon:d.longitude}})})}
+function lookupDNS(){return fetchJson("https://edns.ip-api.com/json",5000).then(function(d){if(!d||!d.dns||!d.dns.ip)throw new Error("empty");var geo=d.dns.geo||"";var m=geo.match(/,\s*([A-Z]{2})\s*$/);return{ip:d.dns.ip,geo:geo||null,cc:m?m[1]:null}})}
+var COUNTRY_LANG={IR:"fa",AF:"fa",DE:"de",AT:"de",CH:"de",FR:"fr",RU:"ru",CN:"zh",JP:"ja",KR:"ko",ES:"es",BR:"pt",IT:"it",NL:"nl",TR:"tr",PL:"pl",UA:"uk",SA:"ar",EG:"ar",AE:"ar",IQ:"ar",SE:"sv",NO:"nb",DK:"da",FI:"fi",GR:"el",IL:"he",IN:"hi",ID:"id",TH:"th",VN:"vi"};
+function localTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}}
+function computeScore(){
+  var d=[],score=100;
+  function off(p,t,det){score-=p;d.push({pts:p,title:t,detail:det,clean:false})}
+  function ok(t,det){d.push({pts:0,title:t,detail:det,clean:true})}
+  if(state.dnsState==="done"&&state.dnsCountryCode&&state.countryCode){
+    if(state.dnsCountryCode!==state.countryCode)off(25,tr("کشور DNS با کشور آی‌پی فرق دارد","Resolver country ≠ address country"),tr("DNS از "+state.dnsCountryCode+" پاسخ می‌دهد ولی آی‌پی شما در "+state.countryCode+" است. مالک resolver مهم‌تر از کشورش است، اما ناسازگاری کشور یک پرچم روشن است.","Your DNS answers come from "+state.dnsCountryCode+" while your address is in "+state.countryCode+". The resolver's owner matters more than its country, but a country mismatch is a clear flag."));
+    else ok(tr("DNS و آی‌پی هم‌کشورند","Resolver and address agree"),state.countryCode);
+  }
+  var ltz=localTz();
+  if(ltz&&state.tz){if(ltz!==state.tz)off(15,tr("منطقه زمانی ساعت با آی‌پی فرق دارد","System clock zone ≠ address zone"),ltz+" ≠ "+state.tz);else ok(tr("ساعت با آی‌پی سازگار است","Clock agrees with address"),state.tz)}
+  var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
+  var prim=(langs[0]||"").split("-")[0].toLowerCase();
+  var exp=state.countryCode?COUNTRY_LANG[state.countryCode]:null;
+  if(exp&&prim&&prim!==exp&&prim!=="en")off(10,tr("زبان مرورگر با کشور آی‌پی نمی‌خواند","Language set ≠ address country"),langs[0]+" vs "+exp);
+  else if(exp)ok(tr("زبان با کشور آی‌پی می‌خواند","Language fits the address country"),langs[0]||"—");
+  if(state.rtcState==="done"){
+    var foreign=state.rtcPublic.filter(function(a){return state.ip&&a!==state.ip});
+    if(foreign.length)off(20,tr("WebRTC یک آی‌پی عمومی دوم لو می‌دهد","WebRTC exposes a second public address"),foreign.join(", "));
+    else if(state.rtcPublic.length)off(8,tr("WebRTC آی‌پی عمومی را به همتاها عرضه می‌کند","WebRTC offers your public address to peers"),tr("روی اتصال باز طبیعی است، اما هر سایتی می‌تواند بپرسد.","Expected on an open connection, but any site can ask."));
+    else ok(tr("WebRTC آدرس عمومی‌ای لو نمی‌دهد","WebRTC exposes no public address"),tr("فقط آدرس‌های خصوصی یا نام‌های mDNS دیده شد که نشت عمومی نیستند.","Only private addresses or mDNS names appeared, which are not a public leak."));
+  }
+  var gl=webglInfo();
+  if(gl.ok)off(10,tr("اثر انگشت گرافیکی خوانا است","Graphics fingerprint is readable"),String(gl.renderer).slice(0,60));
+  if(!navigator.doNotTrack||navigator.doNotTrack==="0")off(5,tr("سیگنال Do-Not-Track نیست","No Do-Not-Track signal"),tr("این مرورگر ترجیح DNT نمی‌فرستد.","This browser sends no DNT preference."));
+  else ok("Do-Not-Track ✓","");
+  if(navigator.cookieEnabled)off(5,tr("کوکی‌ها کاملاً فعال‌اند","Cookies fully enabled"),tr("برای وب مدرن طبیعی است.","Normal for the modern web."));
+  state.score=Math.max(2,Math.min(100,score));state.deductions=d;
+}
+function riskOf(s){return s>=80?{k:"ok",label:tr("سازگار — ریسک کم","Consistent — low risk")}:s>=50?{k:"warn",label:tr("تا حدی ناسازگار — ریسک متوسط","Partly inconsistent — medium risk")}:{k:"bad",label:tr("ناسازگار — ریسک بالا","Inconsistent — high risk")}}
+function setPill(el,kind,label){if(!el)return;el.className="pill "+kind;el.innerHTML="<i></i><span>"+esc(label)+"</span>"}
+function chanSet(id,kind,label,evHtml,nextText,showRetry){
+  var card=$(id);if(!card)return;
+  setPill(card.querySelector("[data-pill]"),kind,label);
+  card.querySelector("[data-ev]").innerHTML=evHtml;
+  card.querySelector("[data-next]").textContent=nextText||"";
+  var r=card.querySelector("[data-retry]");if(r){r.hidden=!showRetry;if(showRetry){var sec=card.closest(".reveal");if(sec)sec.classList.add("in")}}
+}
+function channelsDone(){
+  var n=0;
+  if(state.ipState==="done"||state.ipState==="error")n+=2; /* v4+v6 ride on the IP lookup */
+  if(state.dnsState==="done"||state.dnsState==="error"||state.dnsState==="empty")n+=1;
+  if(state.rtcState==="done"||state.rtcState==="error")n+=1;
+  return n;
+}
+function render(){
+  var ua=parseUA();
+  var place=state.city?(state.city+(state.country?", "+state.country:"")):(state.country||null);
+  /* verdict */
+  if(state.ipState==="checking"&&!state.ip){$("stageIp").innerHTML='<span class="skel">000.000.000.000</span>';$("stagePlace").innerHTML='<span class="skel">——————</span>';$("stageProvider").innerHTML='<span class="skel">————————</span>'}
+  else if(state.ip){$("stageIp").textContent=state.ip;$("stagePlace").textContent=place||"—";$("stageProvider").textContent=state.isp||state.org||"—"}
+  else if(state.ipState==="error"){$("stageIp").textContent=tr("قابل تعیین نبود","Could not be determined");$("stagePlace").textContent="—";$("stageProvider").textContent="—"}
+  var done=channelsDone(),total=4;
+  if(state.score!=null&&state.ipState==="done"){
+    $("heroScore").textContent=num(state.score);
+    $("ringFg").style.strokeDashoffset=String(264-(264*state.score/100));
+    var r=riskOf(state.score);
+    setPill($("riskChip"),r.k,r.label);
+    $("scoreBlurb").textContent=r.k==="ok"?tr("آی‌پی، DNS، ساعت و زبان شما بیشتر یک روایت واحد می‌گویند. آنچه می‌ماند اثر انگشت معمولی هر مرورگر است.","Your address, resolver, clock and language mostly tell the same story. What remains is the ordinary fingerprint of any browser."):r.k==="warn"?tr("اتصال شما در حد معمول دیده می‌شود و چند روایتش ناسازگار است. ردیف‌های سازگاری پایین دقیقاً نشان می‌دهند کجا.","Your connection is visible in the usual ways, and a few stories disagree. The consistency rows below show exactly where."):tr("چند سیگنال مستقل با هم تناقض دارند. فهرست کسر امتیاز را یکی‌یکی اصلاح کنید.","Several independent signals contradict each other. Work through the deduction list one by one.");
+  }else if(state.ipState==="error"&&done>=total){
+    $("heroScore").textContent="—";setPill($("riskChip"),"na",tr("نامشخص","Unavailable"));
+    $("scoreBlurb").textContent=tr("جست‌وجوی آی‌پی ناموفق بود؛ چیزی برای امتیازدهی صادقانه نیست.","The address lookup failed, so there is nothing honest to score.");
+  }else{
+    setPill($("riskChip"),"checking",dict().checking);
+    $("scoreBlurb").textContent=dict().runningLine;
+  }
+  $("progressNote").textContent=(state.ipState==="checking"||state.dnsState==="checking"||state.rtcState==="checking")?tr(num(done)+" از "+num(total)+" بررسی کامل شد",""+done+" of "+total+" checks complete"):"";
+  $("checkedAt").textContent=state.checkedAt?tr("آخرین بررسی: ","Last checked: ")+state.checkedAt.toLocaleTimeString(lang==='fa'?"fa-IR":"en-GB"):(running?dict().checking:dict().notChecked);
+  $("footStamp").textContent=state.checkedAt?("LAST CHECK "+state.checkedAt.toISOString().slice(0,19).replace("T"," ")+" UTC"):"—";
+  var prevTxt="";
+  if(state.prev&&(state.prev.score!=null||state.prev.ip)){
+    prevTxt=tr("نتیجه قبلی: ","Previous result: ")+(state.prev.ip?state.prev.ip+" · ":"")+(state.prev.score!=null?(num(state.prev.score)+tr("٪","%")):"—")+" · "+state.prev.at.toLocaleTimeString(lang==='fa'?"fa-IR":"en-GB");
+  }
+  $("prevNote").hidden=!prevTxt;$("prevNote").textContent=prevTxt;
+  $("prevNote2").hidden=!prevTxt;$("prevNote2").textContent=prevTxt;
+  /* error bar */
+  var showErr=state.ipState==="error";
+  $("errBar").classList.toggle("show",showErr);
+  if(showErr)$("errText").textContent=dict().errIpFail;
+  /* channels */
+  var v6=isV6(state.ip);
+  if(state.ipState==="done"&&state.ip){
+    if(!v6)chanSet("chanV4","ok",tr("دیده شد","Detected"),'<span class="mono" dir="ltr">'+esc(state.ip)+'</span>',tr("این همان آدرسی است که هر سایت ثبت می‌کند. اگر VPN روشن است، این باید آدرس خروجی تونل باشد، نه آدرس خانه‌تان.","This is the address every site logs. With a VPN on, this should be the tunnel exit, not your home address."),false);
+    else chanSet("chanV4","na",tr("دیده نشد","Not detected"),tr("این اتصال با IPv6 جواب داد؛ آدرس IPv4 جداگانه‌ای از جست‌وجو برنگشت.","This connection answered over IPv6; no separate IPv4 address came back."),tr("نبودِ IPv4 نشت نیست؛ فقط یعنی این مسیر IPv6 است.","No IPv4 is not a leak; it only means this path is IPv6."),false);
+    if(v6)chanSet("chanV6","warn",tr("آشکار است","Exposed"),'<span class="mono" dir="ltr">'+esc(state.ip)+'</span>',tr("اگر VPN شما فقط IPv4 را پوشش می‌دهد، ترافیک IPv6 می‌تواند از کنار تونل رد شود — تنظیمات IPv6 تونل را بررسی کنید.","If your VPN covers IPv4 only, IPv6 traffic can pass beside the tunnel — check the tunnel's IPv6 settings."),false);
+    else chanSet("chanV6","ok",tr("دیده نشد","Not detected"),tr("هیچ آدرس IPv6ای دیده نشد.","No IPv6 address was detected."),tr("خبر خوبی است اگر VPN شما IPv6 را پوشش نمی‌دهد: کانالی برای نشت از کنار تونل نیست.","Good news if your VPN lacks IPv6 coverage: there is no side channel around the tunnel."),false);
+  }else if(state.ipState==="error"){
+    chanSet("chanV4","bad",tr("خطا","Error"),tr("جست‌وجوی آدرس پاسخ نداد.","The address lookup did not answer."),tr("اتصال را بررسی کنید و «تلاش دوباره» را بزنید.","Check the connection and press Try again."),false);
+    chanSet("chanV6","na",tr("نامشخص","Unknown"),tr("بدون آدرس اصلی، وضعیت IPv6 قابل تعیین نیست.","Without a primary address, IPv6 status cannot be determined."),"",false);
+  }
+  if(state.dnsState==="done"){
+    var mismatch=state.dnsCountryCode&&state.countryCode&&state.dnsCountryCode!==state.countryCode;
+    chanSet("chanDns",mismatch?"bad":"ok",mismatch?tr("ناسازگار با آی‌پی","Mismatch with IP"):tr("هم‌کشور با آی‌پی","Same country as IP"),'<span class="mono" dir="ltr">'+esc(state.dnsIp)+'</span>'+(state.dnsGeo?"<br>"+esc(state.dnsGeo):""),mismatch?tr("پرس‌وجوهای DNS از کشور دیگری پاسخ می‌گیرند. resolver را به resolver تونل یا یک resolver هم‌کشور عوض کنید.","DNS answers come from another country. Switch to the tunnel's resolver or one in the same country as your exit."):tr("resolver و خروجی شما یک روایت می‌گویند. مالک resolver را هم در جزئیات ببینید.","Your resolver and exit tell the same story. Check the resolver's owner in the details too."),false);
+  }else if(state.dnsState==="empty"){
+    chanSet("chanDns","warn",tr("پاسخی برنگشت","No answer"),tr("سرویس تشخیص resolver پاسخی نداد؛ این با «نشت» فرق دارد.","The resolver-detection service returned nothing; that is not the same as a leak."),tr("با «تلاش دوباره» یک بار دیگر بگیرید.","Press Try again to re-run this channel."),true);
+  }else if(state.dnsState==="error"){
+    chanSet("chanDns","bad",tr("خطا","Error"),tr("بررسی DNS به‌موقع تمام نشد (پایان مهلت).","The DNS check timed out."),tr("دوباره تلاش کنید؛ اگر تکرار شد، شبکه یا سرویس تشخیص در دسترس نیست.","Try again; if it repeats, the network or the detection service is unreachable."),true);
+  }
+  if(state.rtcState==="done"){
+    if(!state.rtcSupported)chanSet("chanRtc","na",tr("در دسترس نیست","Unavailable"),tr("WebRTC در این مرورگر در دسترس نیست یا مسدود است.","WebRTC is unavailable or blocked in this browser."),tr("وقتی WebRTC نیست، از این کانال هم چیزی نشت نمی‌کند.","With no WebRTC, nothing leaks through this channel either."),false);
+    else{
+      var foreign=state.rtcPublic.filter(function(a){return state.ip&&a!==state.ip});
+      if(foreign.length)chanSet("chanRtc","bad",tr("نشت پیدا شد","Leak found"),tr("آدرس عمومی دوم: ","Second public address: ")+'<span class="mono" dir="ltr">'+esc(foreign.join(", "))+'</span>',tr("این آدرس با آی‌پی خروجی فرق دارد — احتمالاً آدرس واقعی شما از کنار تونل دیده می‌شود. WebRTC را در مرورگر محدود کنید یا تونلی بگیرید که آن را پوشش دهد.","This address differs from your exit IP — likely your real address beside the tunnel. Restrict WebRTC in the browser or use a tunnel that covers it."),false);
+      else if(state.rtcPublic.length)chanSet("chanRtc","warn",tr("آدرس عمومی عرضه شد","Public address offered"),'<span class="mono" dir="ltr">'+esc(state.rtcPublic.join(", "))+'</span>',tr("همان آدرس خروجی خودتان است؛ روی اتصال باز طبیعی است، اما هر سایتی می‌تواند آن را بپرسد.","It is your own exit address; expected on an open connection, but any site can ask for it."),false);
+      else chanSet("chanRtc","ok",tr("نشت ندارد","No leak"),tr("هیچ آدرس عمومی‌ای عرضه نشد.","No public address was offered.")+(state.rtcPrivate.length?tr(" فقط آدرس‌های خصوصی/mDNS دیده شد که نشت عمومی نیستند."," Only private/mDNS addresses appeared, which are not a public leak."):""),tr("در یک زبانه تازه هم همین نتیجه را بگیرید؛ زبانه قدیمی ممکن است آدرس قبل از VPN را نگه دارد.","Retest in a fresh tab too; an old tab can keep a pre-VPN address."),false);
+    }
+  }else if(state.rtcState==="error"){
+    chanSet("chanRtc","bad",tr("خطا","Error"),tr("تست WebRTC تمام نشد.","The WebRTC probe did not finish."),tr("با «تلاش دوباره» یک بار دیگر بگیرید.","Press Try again to re-run this channel."),true);
+  }
+  /* consistency rows */
+  function crow(valsId,pillId,valsHtml,kind,label){
+    $(valsId).innerHTML=valsHtml;setPill($(pillId),kind,label);
+  }
+  var ltz2=localTz();
+  if(state.ipState==="done"){
+    if(state.dnsState==="done"&&state.dnsCountryCode&&state.countryCode){
+      var mm=state.dnsCountryCode!==state.countryCode;
+      crow("cDnsVals","cDnsPill",tr("DNS: ","DNS: ")+"<b>"+esc(state.dnsCountryCode)+"</b>"+tr(" · آی‌پی: "," · IP: ")+"<b>"+esc(state.countryCode)+"</b>",mm?"bad":"ok",mm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"));
+    }else crow("cDnsVals","cDnsPill",tr("نتیجه DNS هنوز آماده نیست.","DNS result is not ready yet."),"checking",dict().checkingS);
+    if(ltz2&&state.tz){var tm=ltz2!==state.tz;crow("cTzVals","cTzPill",tr("دستگاه: ","Device: ")+"<b>"+esc(ltz2)+"</b>"+tr(" · آی‌پی: "," · IP: ")+"<b>"+esc(state.tz)+"</b>",tm?"warn":"ok",tm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"))}
+    else crow("cTzVals","cTzPill","—","na",tr("نامشخص","Unknown"));
+    var langs2=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"—"];
+    var exp2=state.countryCode?COUNTRY_LANG[state.countryCode]:null;
+    var prim2=(langs2[0]||"").split("-")[0].toLowerCase();
+    if(exp2){var lm=!(prim2===exp2||prim2==="en");crow("cLangVals","cLangPill",tr("مرورگر: ","Browser: ")+"<b>"+esc(langs2[0])+"</b>"+tr(" · معمولِ کشور آی‌پی: "," · typical for IP country: ")+"<b>"+esc(exp2)+"</b>",lm?"warn":"ok",lm?tr("نامعمول","Unusual"):tr("محتمل","Plausible"))}
+    else crow("cLangVals","cLangPill",tr("مرورگر: ","Browser: ")+"<b>"+esc(langs2[0])+"</b>","na",tr("خط مبنا ندارد","No baseline"));
+  }
+  /* deductions */
+  var ul=$("deductions");ul.innerHTML="";
+  if(!state.deductions.length){ul.innerHTML="<li><span class='pts'>···</span><span>"+(state.ipState==="error"?tr("نتیجه‌ای برای نمایش نیست؛ جست‌وجوی آدرس ناموفق بود.","Nothing to show; the address lookup failed."):dict().running)+"</span></li>"}
+  state.deductions.forEach(function(x){var li=document.createElement("li");if(x.clean)li.className="clean";li.innerHTML="<span class='pts'>"+(x.clean?"±0":"−"+x.pts+"%")+"</span><span><b>"+esc(x.title)+"</b>"+(x.detail?"<small>"+esc(x.detail)+"</small>":"")+"</span>";ul.appendChild(li)});
+  /* snapshot */
+  $("sIp").textContent=state.ip||tr("قابل تعیین نبود","Could not be determined");
+  $("sIpType").textContent=state.ip?(isV6(state.ip)?"IPv6":"IPv4"):tr("سرویس‌های جست‌وجو در دسترس نبودند.","Lookup services unreachable.");
+  $("sLoc").textContent=place||"—";
+  $("sLocSub").textContent=[state.region,state.postal?tr("کد پستی ","Postal ")+state.postal:"",state.lat!=null?("≈ "+Number(state.lat).toFixed(2)+", "+Number(state.lon).toFixed(2)):""].filter(Boolean).join(" · ")||"—";
+  $("sIsp").textContent=state.isp||state.org||"—";
+  $("sAsn").textContent=[state.asn,state.org&&state.org!==state.isp?state.org:""].filter(Boolean).join(" · ")||"—";
+  $("sDns").textContent=state.dnsIp||(state.dnsState==="done"||state.dnsState==="empty"?tr("پاسخی برنگشت","No answer"):tr("در حال بررسی","Checking"));
+  $("sDnsSub").textContent=state.dnsIp?tr("مکان resolver: ","Resolver: ")+(state.dnsGeo||"—"):tr("مرورگر نمی‌بیند کدام resolver پاسخ داده است.","Your browser cannot see which resolver answered.");
+  $("sOs").textContent=ua.os;$("sOsSub").textContent=ua.osSub;
+  $("sBrowser").textContent=ua.br;$("sBrowserSub").textContent=ua.brSub;
+  $("mCity").textContent=state.city||tr("نامشخص","Unknown");
+  $("mRegion").textContent=state.region||"—";
+  $("mPostalLine").textContent=state.postal?tr("کد پستی: ","Postal code: ")+state.postal:tr("کد پستی در دسترس نیست","Postal code not available");
+  $("mCountry").textContent=state.country||"—";
+  $("mCcLine").textContent=state.countryCode?("ISO: "+state.countryCode):"—";
+  /* detail tables */
+  var gl=webglInfo();
+  var rows=[["User agent",ua.ua],["Operating system",ua.os],["Browser",ua.br+" "+ua.brSub],["Platform",navigator.platform||"—"],["CPU cores",navigator.hardwareConcurrency||"—"],["Screen",screen.width+" × "+screen.height],["WebGL renderer",gl.renderer],["Canvas hash",canvasHash()],["Cookies enabled",navigator.cookieEnabled?"Yes":"No"],["Do Not Track",navigator.doNotTrack||"Not set"]];
+  $("detailTable").querySelector("tbody").innerHTML=rows.map(function(rw){return"<tr><th>"+esc(rw[0])+"</th><td>"+esc(rw[1])+"</td></tr>"}).join("");
+  function flag(txt,kind){return"<span class='flag "+kind+"'>"+esc(txt)+"</span>"}
+  var dnsFlag=!state.dnsCountryCode?flag("UNKNOWN","na"):(state.dnsCountryCode===state.countryCode?flag("MATCH","ok"):flag("MISMATCH","bad"));
+  $("tLoc").innerHTML=[["IP",esc(state.ip||"—")],[tr("شهر / منطقه","City / region"),esc([state.city,state.region].filter(Boolean).join(" / ")||"—")],[tr("کد پستی","Postal code"),esc(state.postal||tr("در دسترس نیست","Not available"))],[tr("کشور","Country"),esc(state.country||"—")],[tr("ارائه‌دهنده","Provider"),esc(state.isp||state.org||"—")],["ASN",esc(state.asn||"—")],["DNS",esc(state.dnsIp||"—")],[tr("کشور DNS در برابر آی‌پی","DNS country vs IP"),dnsFlag]].map(function(rw){return"<tr><th>"+rw[0]+"</th><td>"+rw[1]+"</td></tr>"}).join("");
+  var now=new Date();var localTzStr=localTz()||"—";var ipTime="—";
+  if(state.tz){try{ipTime=new Intl.DateTimeFormat([],{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:state.tz}).format(now)}catch(e){}}
+  var tzFlag=!state.tz?flag("UNKNOWN","na"):(localTzStr===state.tz?flag("MATCH","ok"):flag("MISMATCH","warn"));
+  $("tTime").innerHTML=[[tr("ساعت دستگاه شما","Your device time"),esc(now.toLocaleTimeString())],[tr("ساعت در مکان آی‌پی","Time at your address"),esc(ipTime)],[tr("منطقه زمانی دستگاه","Device time zone"),esc(localTzStr)],[tr("منطقه زمانی آی‌پی","Address time zone"),esc(state.tz||"—")],[tr("ساعت در برابر آی‌پی","Clock vs address"),tzFlag]].map(function(rw){return"<tr><th>"+rw[0]+"</th><td>"+rw[1]+"</td></tr>"}).join("");
+  var langs3=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"—"];
+  var exp3=state.countryCode?COUNTRY_LANG[state.countryCode]:null;var prim3=(langs3[0]||"").split("-")[0].toLowerCase();
+  var langFlag=!exp3?flag("NO BASELINE","na"):(prim3===exp3||prim3==="en"?flag("PLAUSIBLE","ok"):flag("UNUSUAL","warn"));
+  $("tLang").innerHTML=[[tr("زبان‌های مرورگر","Browser languages"),esc(langs3.join(", "))],[tr("زبان اصلی","Primary language"),esc(langs3[0]||"—")],[tr("زبان معمول کشور آی‌پی","Typical for address country"),esc(exp3?exp3+" ("+(state.countryCode||"")+")":tr("خط مبنای واحدی ندارد","No single baseline"))],[tr("زبان در برابر آی‌پی","Language vs address"),langFlag]].map(function(rw){return"<tr><th>"+rw[0]+"</th><td>"+rw[1]+"</td></tr>"}).join("");
+  var social=[["Google / YouTube","google.com"],["Facebook","facebook.com"],["Instagram","instagram.com"],["X","x.com"],["TikTok","tiktok.com"],["LinkedIn","linkedin.com"],["GitHub","github.com"]];
+  $("tSocial").innerHTML=social.map(function(s){return"<tr><th>"+esc(s[0])+"</th><td><a href='https://"+s[1]+"' target='_blank' rel='noopener'>"+s[1]+"</a> · "+flag("NOT PROBED","na")+"</td></tr>"}).join("");
+}
+document.querySelectorAll("[data-retry]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var which=b.getAttribute("data-retry");
+    if(which==="dns")runDns();else if(which==="rtc")runRtcProbe();
+  });
+});
+/* ================= probes (independent, partial states) ================= */
+function maybeScore(){
+  if(state.ipState==="done"){computeScore()}
+  render();
+}
+function runIp(){
+  state.ipState="checking";render();
+  lookupIP().then(function(ip){
+    state.ip=ip.ip;state.city=ip.city;state.country=ip.country;state.countryCode=ip.cc;state.region=ip.region;state.postal=ip.postal||null;state.isp=ip.isp;state.org=ip.org;state.asn=ip.asn;state.tz=ip.tz;state.lat=ip.lat;state.lon=ip.lon;
+    state.ipState="done";state.checkedAt=new Date();maybeScore();
+  }).catch(function(){
+    state.ipState="error";state.checkedAt=new Date();
+    if(!state.prev){state.score=null;state.deductions=[]}
+    render();
+  });
+}
+function runDns(){
+  state.dnsState="checking";render();
+  lookupDNS().then(function(dns){
+    state.dnsIp=dns.ip;state.dnsGeo=dns.geo;state.dnsCountryCode=dns.cc;state.dnsState="done";maybeScore();
+  }).catch(function(){
+    state.dnsState=state.dnsIp?"done":"error";render();
+  });
+}
+function runRtcProbe(){
+  state.rtcState="checking";render();
+  probeRTC(3500).then(function(r){
+    state.rtcCandidates=r.all;state.rtcPublic=r.pub;state.rtcPrivate=r.priv;state.rtcSupported=r.supported;state.rtcState="done";maybeScore();
+  }).catch(function(){state.rtcState="error";render()});
+}
+function runAll(){
+  if(running)return;running=true;
+  if(state.ip||state.score!=null){state.prev={ip:state.ip,score:state.score,at:state.checkedAt||new Date()};$("staleTag").hidden=false}
+  ["rerunBtn","rerunTop","errRetry"].forEach(function(id){var b=$(id);if(b)b.disabled=true});
+  runIp();runDns();runRtcProbe();
+  var iv=setInterval(function(){
+    var done=channelsDone()>=4;
+    if(done){clearInterval(iv);running=false;$("staleTag").hidden=true;["rerunBtn","rerunTop","errRetry"].forEach(function(id){var b=$(id);if(b)b.disabled=false});render()}
+  },250);
+  setTimeout(function(){if(running){clearInterval(iv);running=false;$("staleTag").hidden=true;["rerunBtn","rerunTop","errRetry"].forEach(function(id){var b=$(id);if(b)b.disabled=false})}},15000);
+}
+$("rerunBtn").addEventListener("click",runAll);
+$("rerunTop").addEventListener("click",runAll);
+$("errRetry").addEventListener("click",runAll);
+$("copyIp").addEventListener("click",function(){if(!state.ip)return;if(navigator.clipboard)navigator.clipboard.writeText(state.ip).then(function(){$("copyMsg").textContent=dict().copied;setTimeout(function(){$("copyMsg").textContent=""},2000)})});
+/* ================= tools (opt-in) ================= */
+$("runRtc").addEventListener("click",function(){var out=$("outRtc");out.textContent=tr("در حال گوش‌دادن به کاندیدها…","Listening for candidates…");probeRTC(4000).then(function(r){if(!r.supported){out.textContent=tr("WebRTC در این مرورگر در دسترس نیست.","WebRTC is unavailable or blocked.");return}
+  var lines=[];
+  lines.push("Candidates: "+(r.all.length?r.all.join(", "):"none"));
+  lines.push(r.pub.length?("PUBLIC: "+r.pub.join(", ")):tr("هیچ آی‌پی عمومی‌ای لو نرفت.","No public address was exposed."));
+  if(r.priv.length)lines.push("Private / mDNS (not a public leak): "+r.priv.join(", "));
+  if(state.ip)lines.push("Exit IP: "+state.ip);
+  out.textContent=lines.join("\n")})});
+$("runPorts").addEventListener("click",function(){var out=$("outPorts");var ports=[3000,5000,5173,8000,8080,8443];out.textContent=tr("در حال بررسی این دستگاه…","Probing this device…");var results=[];var jobs=ports.map(function(p){var t0=performance.now();var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},700);return fetch("http://127.0.0.1:"+p+"/",{mode:"no-cors",signal:ctl.signal,cache:"no-store"}).then(function(){clearTimeout(to);results.push(p+": RESPONDED "+Math.round(performance.now()-t0)+" ms")}).catch(function(){clearTimeout(to);results.push(p+": no response ("+Math.round(performance.now()-t0)+" ms)")})});Promise.all(jobs).then(function(){results.sort();out.textContent=results.join("\n")})});
+function readProbeCookie(){var m=document.cookie.match(/(?:^|;\s*)pcheck_probe=([^;]+)/);return m?m[1]:null}
+$("runCookie").addEventListener("click",function(){var out=$("outCookie");var before=readProbeCookie();var token=Math.random().toString(36).slice(2,10);try{document.cookie="pcheck_probe="+token+"; max-age=2592000; path=/; SameSite=Lax"}catch(e){}var after=readProbeCookie();var lines=[];if(before)lines.push(tr("توکن بازدید قبلی هنوز بود ("+before+")","A token from an earlier visit was still here ("+before+")"));if(after===token)lines.push(tr("توکن آزمایشی کاشته و خوانده شد ("+token+")","Test token planted and read back ("+token+")"));else if(!after)lines.push(tr("توکن نماند؛ کوکی‌ها مسدودند یا این بستر آن‌ها را پاک می‌کند.","The token did not stick. Cookies are blocked or cleared here."));out.textContent=lines.join("\n")});
+$("clearCookie").addEventListener("click",function(){try{document.cookie="pcheck_probe=; max-age=0; path=/"}catch(e){}$("outCookie").textContent=readProbeCookie()?tr("توکن هنوز هست.","Token still present."):tr("توکن پاک شد.","Test token cleared.")});
+$("runTech").addEventListener("click",function(){var gl=webglInfo();var bait=document.createElement("div");bait.className="adsbox ad-banner";bait.style.cssText="position:absolute;left:-9999px;width:300px;height:250px;";document.body.appendChild(bait);$("outTech").textContent=tr("در حال بررسی…","Checking…");setTimeout(function(){var blocked=bait.offsetHeight===0||getComputedStyle(bait).display==="none";bait.remove();$("outTech").textContent=["JavaScript: ON","Cookies: "+(navigator.cookieEnabled?"ENABLED":"DISABLED"),"WebGL: "+(gl.ok?("ON — "+String(gl.renderer).slice(0,44)):"OFF"),"Canvas: "+(canvasHash()!=="blocked"?("ON ("+canvasHash()+")"):"blocked"),"WebRTC: "+(window.RTCPeerConnection?"AVAILABLE":"unavailable"),"Do Not Track: "+(navigator.doNotTrack||"not set"),"Ad-block: "+(blocked?"likely active":"not detected"),"Touch: "+(navigator.maxTouchPoints>0?navigator.maxTouchPoints:"none")].join("\n")},350)});
+document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("toggle",function(){var c=dt.querySelector(".chev");if(c)c.textContent=dt.open?"−":"+"})});
+/* back to top */
+var toTop=$("toTop");
+window.addEventListener("scroll",function(){toTop.classList.toggle("show",window.scrollY>700)},{passive:true});
+toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+/* scroll-spy for anchor nav */
+if("IntersectionObserver" in window){
+  var spy=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){document.querySelectorAll("[data-nav]").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+en.target.id?"true":"false")})}})},{rootMargin:"-30% 0px -60% 0px"});
+  ["verdictSec","channelsSec","detailsSec","toolsSec","learnSec"].forEach(function(id){var s=$(id);if(s)spy.observe(s)});
+}
+/* reveals: once, transform/opacity only; skipped entirely under reduced motion */
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:0.08});
+  document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+  /* failsafe: content must never stay hidden if the observer is missed */
+  setTimeout(function(){document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")})},1500);
+}else{
+  document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});
+}
+/* boot: shell + skeletons render instantly; probes fill in independently */
+render();
+runAll();
+})();
+</script>
+</body>
+</html>
