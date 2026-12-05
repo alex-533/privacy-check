@@ -17,13 +17,13 @@ body{margin:0}
   --bg:#04060d;--bg2:#060b18;
   --panel:rgba(13,21,40,.82);--panel2:rgba(9,15,29,.9);
   --line:rgba(126,166,224,.16);--line2:rgba(126,166,224,.32);
-  --ink:#e9eff9;--muted:#93a8c4;--muted2:#5f7592;
+  --ink:#e9eff9;--muted:#a9bed8;--muted2:#8ea6c4;
   --cyan:#31d7f5;--cyan-soft:rgba(49,215,245,.12);
   --lime:#b9f24d;--amber:#f6ba45;--red:#ff7163;--green:#63d68d;
   --good:#63d68d;--good-bg:rgba(99,214,141,.12);
   --warn:#f6ba45;--warn-bg:rgba(246,186,69,.12);
   --bad:#ff7163;--bad-bg:rgba(255,113,99,.12);
-  --na:#93a8c4;--na-bg:rgba(147,168,196,.12);
+  --na:#bccde2;--na-bg:rgba(147,168,196,.2);
   --sans:"Vazirmatn",-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   --disp:"Space Grotesk","Vazirmatn",-apple-system,"Segoe UI",Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
@@ -73,7 +73,7 @@ nav.anchors a[aria-current="true"]{color:var(--cyan);border-color:rgba(49,215,24
 main{max-width:1280px;margin:0 auto;padding:10px 20px 8px;position:relative;z-index:1}
 section.block{margin:0 0 56px;scroll-margin-top:92px;position:relative}
 .sec-head{margin:0 0 22px}
-.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;gap:14px;text-align:start;margin:0 0 12px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;gap:14px;text-align:start;margin:0 0 12px;flex-wrap:wrap}
 .kicker .kick-pre{direction:ltr;unicode-bidi:isolate}
 [dir="rtl"] .kicker [data-i18n]{letter-spacing:0}
 .kicker::after{content:"";height:1px;width:64px;flex:none;background:linear-gradient(var(--fade-deg),var(--cyan),transparent)}
@@ -86,7 +86,7 @@ p.lede{color:var(--muted);margin:0 0 18px;font-size:15.5px;max-width:72ch;line-h
 .panel-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
 /* ---------- hero ---------- */
 .hero{position:relative;padding:34px 0 8px;overflow-x:clip}
-.giant{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-weight:700;font-size:clamp(110px,19.5vw,272px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(140,180,240,.13);letter-spacing:.01em;pointer-events:none;user-select:none;white-space:nowrap;z-index:0;direction:ltr}
+.giant{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-weight:700;font-size:clamp(64px,20vw,248px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(140,180,240,.13);letter-spacing:.01em;pointer-events:none;user-select:none;white-space:nowrap;z-index:0;direction:ltr;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
 .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:start;margin-top:clamp(56px,9vw,120px)}
 @media(max-width:920px){.hero-grid{grid-template-columns:1fr;margin-top:64px}}
 .hero-lede{font-size:clamp(16px,1.7vw,19px);line-height:2.1;color:#c6d4e8;margin:26px 0 0;max-width:56ch}
@@ -103,7 +103,8 @@ p.lede{color:var(--muted);margin:0 0 18px;font-size:15.5px;max-width:72ch;line-h
 .ipcard .live-sig{font-size:12.5px;color:var(--green);font-weight:700;display:flex;align-items:center;gap:7px}
 .ipcard .live-sig i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);font-style:normal}
 .ipcard .cap{font-size:13px;color:var(--muted)}
-h1.ip-line{margin:14px 0 0;font-size:clamp(25px,3.2vw,37px);line-height:1.3;font-weight:600;word-break:break-all;color:var(--cyan);text-shadow:0 0 26px rgba(49,215,245,.35)}
+h1.ip-line{margin:14px 0 0;font-size:clamp(25px,3.2vw,37px);line-height:1.3;font-weight:600;overflow-wrap:anywhere;color:var(--cyan);text-shadow:0 0 26px rgba(49,215,245,.35)}
+h1.ip-line.v6{font-size:clamp(19px,2.3vw,26px);line-height:1.5}
 .ipcard .place-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line2)}
 .v-place{font-size:19px;font-weight:800;display:flex;align-items:center;gap:9px}
 .v-place .flag{font-size:24px;line-height:1}
@@ -117,9 +118,9 @@ h1.ip-line{margin:14px 0 0;font-size:clamp(25px,3.2vw,37px);line-height:1.3;font
 .score-big{font-family:var(--mono);font-size:38px;line-height:1;font-weight:600;direction:ltr}
 .score-big small{font-size:17px;color:var(--muted)}
 .score-cap{color:var(--muted);font-size:12.5px;margin-top:4px}
-.ipcard .foot-strip{display:flex;justify-content:space-between;gap:12px;margin:4px -26px 0;padding:13px 26px;border-top:1px solid var(--line);background:rgba(5,9,19,.65);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ipcard .foot-strip{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:4px -26px 0;padding:13px 26px;border-top:1px solid var(--line);background:rgba(5,9,19,.65);font-family:var(--mono);font-size:12px;color:var(--muted)}
 .ipcard .foot-strip span{direction:ltr;unicode-bidi:isolate}
-.ipcard .foot-strip b{color:var(--ink);font-weight:600}
+.ipcard .foot-strip b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .copy-msg{font-size:13px;color:var(--good);font-weight:700}
 .pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;margin-top:8px;border:1px solid transparent}
 .pill i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;font-style:normal}
@@ -140,7 +141,7 @@ h1.ip-line{margin:14px 0 0;font-size:clamp(25px,3.2vw,37px);line-height:1.3;font
 @media(prefers-reduced-motion:no-preference){.skel{animation:skpulse 1.6s ease-in-out infinite}}
 @keyframes skpulse{50%{opacity:.55}}
 /* ---------- marquee ---------- */
-.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:15px 0;margin:44px 0 8px;direction:ltr;background:rgba(6,10,20,.55)}
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:15px 0;margin:44px 0 8px;direction:ltr;background:rgba(6,10,20,.55);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .marquee .track{display:flex;gap:56px;width:max-content;white-space:nowrap;font-family:var(--disp);font-weight:600;font-size:clamp(19px,2.4vw,27px);letter-spacing:.22em;color:#dbe7f7}
 .marquee .track span.dim{color:transparent;-webkit-text-stroke:1px rgba(147,168,196,.55)}
 .marquee .track b{color:var(--cyan);font-size:.62em;align-self:center}
@@ -168,9 +169,9 @@ h1.ip-line{margin:14px 0 0;font-size:clamp(25px,3.2vw,37px);line-height:1.3;font
 .globe-panel .gp-head{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line)}
 .globe-stage{position:relative;flex:1;min-height:420px;background:radial-gradient(600px 420px at 50% 42%,rgba(24,44,86,.35),transparent 70%)}
 @media(max-width:560px){.globe-stage{min-height:330px}}
-#globeCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#globeCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 #globeCanvas:active{cursor:grabbing}
-.g-label{position:absolute;z-index:3;transform:translate(-50%,-130%);background:var(--lime);color:#131a05;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 22px rgba(185,242,77,.35);display:none;direction:ltr;font-family:var(--mono)}
+.g-label{position:absolute;z-index:3;transform:translate(-50%,-130%);background:var(--lime);color:#131a05;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 22px rgba(185,242,77,.35);display:none;font-family:var(--sans);text-align:center;max-width:82%}
 .g-readout{position:absolute;top:12px;inset-inline-start:14px;z-index:3;font-family:var(--mono);font-size:11.5px;color:var(--lime);direction:ltr;display:none;background:rgba(4,8,16,.6);padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
 .g-hint{position:absolute;bottom:12px;inset-inline-end:14px;z-index:3;font-size:12px;color:var(--muted);background:rgba(4,8,16,.66);border:1px solid var(--line);padding:6px 13px;border-radius:999px;pointer-events:none}
 .g-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13.5px;z-index:2;pointer-events:none}
@@ -209,7 +210,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .crow{display:flex;gap:14px;align-items:baseline;padding:15px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .crow:first-child{border-top:none}
 .crow .what{font-weight:700;font-size:15px;min-width:160px}
-.crow .vals{font-size:14px;color:var(--muted);flex:1;min-width:180px}
+.crow .vals{font-size:14px;color:var(--muted);flex:1;min-width:150px;display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline}
+.crow .vals .pair{display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap}
+.crow .vals .pk{color:var(--muted2);font-size:12.5px;font-weight:600}
+.crow .vals bdi{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:13px}
 .crow .vals b{color:var(--ink)}
 .crow .pill{margin-top:0}
 ul.deductions{list-style:none;margin:0;padding:0;display:grid;gap:9px}
@@ -230,7 +234,7 @@ ul.deductions li span small{display:block;color:var(--muted);font-size:12.5px;ma
 .snap .s{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.75;word-break:break-word}
 /* ---------- details & tables ---------- */
 details.more{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel2);overflow:hidden}
-details.more summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+details.more summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
 details.more summary::-webkit-details-marker{display:none}
 details.more .body{padding:0 20px 20px;overflow-x:auto}
 table.kv{width:100%;border-collapse:collapse;font-size:14px;min-width:280px}
@@ -262,7 +266,7 @@ table.kv tr:first-child th,table.kv tr:first-child td{border-top:none}
 .articles ul{margin:0 0 12px;padding-inline-start:20px;font-size:15px;line-height:1.95;color:#c6d4e8}
 .articles code{font-family:var(--mono);font-size:13px;background:rgba(49,215,245,.08);border:1px solid var(--line);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
 .faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:10px;overflow:hidden}
-.faq summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px}
+.faq summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}
 .faq summary::-webkit-details-marker{display:none}
 .faq .body{padding:0 20px 18px;font-size:14.5px;line-height:1.95;color:var(--muted)}
 .chev{color:var(--cyan);font-family:var(--mono)}
@@ -284,11 +288,11 @@ html.story .sec-head .kicker::after{width:calc(64px * var(--e,1))}
 html.story .giant{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.marquee .track{will-change:auto}}
 /* ---------- fixed chrome: side dots, prev/next, pill ---------- */
-.sidenav{position:fixed;top:50%;transform:translateY(-50%);inset-inline-end:16px;z-index:55;display:flex;flex-direction:column;gap:16px;align-items:flex-end}
-@media(max-width:1180px){.sidenav{display:none}}
+.sidenav{position:fixed;top:50%;transform:translateY(-50%);inset-inline-start:14px;z-index:55;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+@media(max-width:1560px){.sidenav{display:none}}
 .sidenav a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:700}
 .sidenav a .d{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted2);flex:none}
-.sidenav a .lb{opacity:0;transition:opacity .25s;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+.sidenav a .lb{opacity:.68;transition:opacity .25s;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
 .sidenav a[aria-current="true"]{color:var(--cyan)}
 .sidenav a[aria-current="true"] .d{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 9px var(--cyan)}
 .sidenav a[aria-current="true"] .lb{opacity:1}
@@ -296,9 +300,6 @@ html.story .giant{will-change:transform,opacity}
 .pn-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 #nextBtn{inset-inline-start:18px}
 #prevBtn{inset-inline-end:18px}
-.trust-pill{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:54;background:rgba(8,13,26,.88);border:1px solid var(--line2);border-radius:999px;padding:9px 20px;font-size:12.5px;color:var(--muted);white-space:nowrap}
-.trust-pill b{color:var(--lime);font-weight:800}
-@media(max-width:1080px){.trust-pill{display:none}}
 #toTop{position:fixed;bottom:76px;inset-inline-end:18px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(8,13,26,.9);color:var(--ink);font-size:17px;cursor:pointer;display:none}
 #toTop.show{display:block}
 /* ---------- footer ---------- */
@@ -340,11 +341,11 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 </header>
 
 <nav class="sidenav" aria-hidden="true">
-  <a href="#verdictSec" data-side data-sec="1"><span class="lb">01 · OVERVIEW</span><span class="d"></span></a>
-  <a href="#channelsSec" data-side data-sec="2"><span class="lb">02 · REPORT</span><span class="d"></span></a>
-  <a href="#detailsSec" data-side data-sec="3"><span class="lb">03 · DETAILS</span><span class="d"></span></a>
-  <a href="#toolsSec" data-side data-sec="4"><span class="lb">04 · LAB</span><span class="d"></span></a>
-  <a href="#learnSec" data-side data-sec="5"><span class="lb">05 · GUIDE</span><span class="d"></span></a>
+  <a href="#verdictSec" data-side data-sec="1"><span class="d"></span><span class="lb">01 · OVERVIEW</span></a>
+  <a href="#channelsSec" data-side data-sec="2"><span class="d"></span><span class="lb">02 · REPORT</span></a>
+  <a href="#detailsSec" data-side data-sec="3"><span class="d"></span><span class="lb">03 · DETAILS</span></a>
+  <a href="#toolsSec" data-side data-sec="4"><span class="d"></span><span class="lb">04 · LAB</span></a>
+  <a href="#learnSec" data-side data-sec="5"><span class="d"></span><span class="lb">05 · GUIDE</span></a>
 </nav>
 
 <main>
@@ -438,7 +439,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
             <div class="g-load" id="gLoad" data-i18n="globeLoading">در حال بارگذاری مرز کشورها…</div>
             <div class="g-label" id="gLabel"></div>
             <div class="g-readout" id="gReadout">LAT 0.0 · LON 0.0</div>
-            <div class="g-hint" data-i18n="dragHint">برای چرخاندن بکشید · نیشگون / اسکرول برای بزرگ‌نمایی</div>
+            <div class="g-hint" data-i18n="dragHint">برای چرخاندن بکشید · Ctrl + اسکرول یا نیشگون برای بزرگ‌نمایی</div>
           </div>
           <div class="globe-controls">
             <label class="ctl"><span class="switch"><input type="checkbox" id="gAuto" checked><span class="tr"></span></span><span data-i18n="ctlAuto">چرخش خودکار</span></label>
@@ -601,7 +602,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 
 <button class="pn-btn" id="nextBtn" type="button"><span data-i18n="nextB">بعدی</span> ↓</button>
 <button class="pn-btn" id="prevBtn" type="button"><span data-i18n="prevB">قبلی</span> ↑</button>
-<div class="trust-pill"><b>✦</b> <span data-i18n="trustPill">گزارش زنده · بدون ثبت داده · در مرورگر شما</span></div>
 <button id="toTop" type="button" aria-label="Back to top / بازگشت به بالا">↑</button>
 
 <script>
@@ -620,7 +620,7 @@ scoreLimit:"This score measures signal consistency only; even 100% means “no i
 notChecked:"Not checked yet",stale:"Previous result — re-checking",rerun:"Check again",tryAgain:"Try again",
 errTitle:"The check did not finish",errIpFail:"The address lookup did not answer in time. Your connection or the lookup service may be unreachable — the last good result, if any, is still shown below.",
 globeH:"Live IP geography",globeLede:"Your public IP's country and approximate position, drawn on a real map of country borders.",
-gCity:"City",gCoords:"Coordinates",gMap:"IP location map",flyBtn:"Show on the globe 📍",dragHint:"Drag to rotate · Pinch / scroll to zoom",globeLoading:"Loading country borders…",
+gCity:"City",gCoords:"Coordinates",gMap:"IP location map",flyBtn:"Show on the globe 📍",dragHint:"Drag to rotate · Ctrl + scroll or pinch to zoom",globeLoading:"Loading country borders…",
 ctlAuto:"Auto-rotate",ctlSpeed:"Speed",ctlZoom:"Zoom",ctlCoords:"Coordinates",ctlPaths:"Routes",ctlHalo:"Halo",
 consoleH:"Inspection console",chanLede:"A connection can leak through four channels. Each card gives one clear verdict: the status, the decisive evidence, and the next step.",
 scoreH:"Privacy score & report",consistLede:"The score starts at 100 and loses points for each inconsistency. These three rows explain the biggest deductions.",
@@ -666,7 +666,7 @@ scoreLimit:"این امتیاز فقط سازگاری سیگنال‌ها را �
 notChecked:"هنوز بررسی نشده",stale:"نتیجه قبلی — در حال بررسی تازه",rerun:"بررسی دوباره",tryAgain:"تلاش دوباره",
 errTitle:"بررسی کامل نشد",errIpFail:"جست‌وجوی آدرس به‌موقع پاسخ نداد. اتصال شما یا سرویس جست‌وجو در دسترس نیست — اگر نتیجه خوبی از قبل هست، پایین‌تر همچنان نمایش داده می‌شود.",
 globeH:"جغرافیای زندهٔ آی‌پی",globeLede:"کشور و موقعیت تقریبی آی‌پی عمومی شما، روی نقشهٔ واقعی مرز کشورها نمایش داده می‌شود.",
-gCity:"شهر",gCoords:"مختصات",gMap:"نقشهٔ موقعیت آی‌پی",flyBtn:"نمایش روی کرهٔ زمین 📍",dragHint:"برای چرخاندن بکشید · نیشگون / اسکرول برای بزرگ‌نمایی",globeLoading:"در حال بارگذاری مرز کشورها…",
+gCity:"شهر",gCoords:"مختصات",gMap:"نقشهٔ موقعیت آی‌پی",flyBtn:"نمایش روی کرهٔ زمین 📍",dragHint:"برای چرخاندن بکشید · Ctrl + اسکرول یا نیشگون برای بزرگ‌نمایی",globeLoading:"در حال بارگذاری مرز کشورها…",
 ctlAuto:"چرخش خودکار",ctlSpeed:"سرعت",ctlZoom:"بزرگ‌نمایی",ctlCoords:"مختصات",ctlPaths:"مسیرها",ctlHalo:"هاله",
 consoleH:"کنسول بازرسی",chanLede:"یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.",
 scoreH:"امتیاز و گزارش حریم خصوصی",consistLede:"امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.",
@@ -715,6 +715,8 @@ function applyLang(l){
   document.querySelectorAll(".tool .out").forEach(function(o){o.setAttribute("data-empty",tr("هنوز اجرا نشده است.","Not run yet."))});
   globeIpSent=null; /* re-send label to the globe in the new language */
   render();
+  if(state.ipState==="done"){computeScore();render()} /* deduction rows are stored as ready-made strings — rebuild them in the new language */
+  if(window.GlobeAPI&&state.lat!=null&&state.lon!=null)window.GlobeAPI.setLabel(globeLabel());
   queueStory(); /* section heights change with language — re-scrub the story */
 }
 $("langFa").addEventListener("click",function(){applyLang('fa')});
@@ -730,6 +732,9 @@ var globeIpSent=null;
 
 function fetchJson(url,ms){return new Promise(function(res,rej){var c=new AbortController();var t=setTimeout(function(){c.abort()},ms||6000);fetch(url,{signal:c.signal,credentials:"omit"}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(res,rej)})}
 function esc(s){return String(s==null?"—":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shorten(s,n){s=String(s==null?"":s);if(s.length<=n)return s;var cut=s.slice(0,n);var sp=cut.lastIndexOf(" ");if(sp>n*0.55)cut=cut.slice(0,sp);return cut.replace(/[\s(,;:]+$/,"")+"…"}
+function ipDisp(ip){return (ip&&isV6(ip))?String(ip).replace(/:/g,":\u200b"):ip}
+function globeLabel(){var c=state.city||state.country||"";return lang==='fa'?("موقعیت IP شما · "+c):(c+" · Your IP location")}
 function isV6(ip){return ip&&ip.indexOf(":")>-1}
 function isPrivate(a){return /^192\.168\./.test(a)||/^10\./.test(a)||/^172\.(1[6-9]|2\d|3[01])\./.test(a)||/\.local$/.test(a)||/^fe80:/i.test(a)}
 function parseUA(){var ua=navigator.userAgent||"",os="Unknown",br="Unknown",brSub="",osSub="Platform: "+(navigator.platform||"—");if(/Windows NT 10/.test(ua))os="Windows 10 / 11";else if(/Android ([0-9.]+)/.test(ua))os="Android "+RegExp.$1;else if(/(iPhone|iPad)/.test(ua)){var m=ua.match(/OS (\d+)[_.](\d+)/);os="iOS"+(m?" "+m[1]+"."+m[2]:"")}else if(/Mac OS X (\d+)[_.](\d+)/.test(ua))os="macOS "+RegExp.$1+"."+RegExp.$2;else if(/Linux/.test(ua))os="Linux";else if(/Windows/.test(ua))os="Windows";if(/Edg\/([0-9.]+)/.test(ua)){br="Microsoft Edge";brSub="Version "+RegExp.$1}else if(/OPR\/([0-9.]+)/.test(ua)){br="Opera";brSub="Version "+RegExp.$1}else if(/Firefox\/([0-9.]+)/.test(ua)){br="Firefox";brSub="Version "+RegExp.$1}else if(/Chrome\/([0-9.]+)/.test(ua)){br="Chrome";brSub="Version "+RegExp.$1}else if(/Version\/([0-9.]+).*Safari/.test(ua)){br="Safari";brSub="Version "+RegExp.$1}return{os:os,osSub:osSub,br:br,brSub:brSub,ua:ua}}
@@ -757,12 +762,12 @@ function computeScore(){
   else if(exp)ok(tr("زبان با کشور آی‌پی می‌خواند","Language fits the address country"),langs[0]||"—");
   if(state.rtcState==="done"){
     var foreign=state.rtcPublic.filter(function(a){return state.ip&&a!==state.ip});
-    if(foreign.length)off(20,tr("WebRTC یک آی‌پی عمومی دوم لو می‌دهد","WebRTC exposes a second public address"),foreign.join(", "));
+    if(foreign.length)off(20,tr("WebRTC یک آی‌پی عمومی دوم لو می‌دهد","WebRTC exposes a second public address"),foreign.map(function(a){return ipDisp(a)}).join(", "));
     else if(state.rtcPublic.length)off(8,tr("WebRTC آی‌پی عمومی را به همتاها عرضه می‌کند","WebRTC offers your public address to peers"),tr("روی اتصال باز طبیعی است، اما هر سایتی می‌تواند بپرسد.","Expected on an open connection, but any site can ask."));
     else ok(tr("WebRTC آدرس عمومی‌ای لو نمی‌دهد","WebRTC exposes no public address"),tr("فقط آدرس‌های خصوصی یا نام‌های mDNS دیده شد که نشت عمومی نیستند.","Only private addresses or mDNS names appeared, which are not a public leak."));
   }
   var gl=webglInfo();
-  if(gl.ok)off(10,tr("اثر انگشت گرافیکی خوانا است","Graphics fingerprint is readable"),String(gl.renderer).slice(0,60));
+  if(gl.ok)off(10,tr("اثر انگشت گرافیکی خوانا است","Graphics fingerprint is readable"),shorten(gl.renderer,64));
   if(!navigator.doNotTrack||navigator.doNotTrack==="0")off(5,tr("سیگنال Do-Not-Track نیست","No Do-Not-Track signal"),tr("این مرورگر ترجیح DNT نمی‌فرستد.","This browser sends no DNT preference."));
   else ok("Do-Not-Track ✓","");
   if(navigator.cookieEnabled)off(5,tr("کوکی‌ها کاملاً فعال‌اند","Cookies fully enabled"),tr("برای وب مدرن طبیعی است.","Normal for the modern web."));
@@ -789,10 +794,10 @@ function render(){
   var place=state.city?(state.city+(state.country?", "+state.country:"")):(state.country||null);
   /* verdict / IP card */
   if(state.ipState==="checking"&&!state.ip){$("stageIp").innerHTML='<span class="skel">000.000.000.000</span>';$("stagePlace").innerHTML='<span class="skel">——————</span>';$("stageProvider").innerHTML='<span class="skel">————————</span>'}
-  else if(state.ip){$("stageIp").textContent=state.ip;$("stagePlace").textContent=place||"—";$("stageProvider").textContent=state.isp||state.org||"—"}
-  else if(state.ipState==="error"){$("stageIp").textContent=tr("قابل تعیین نبود","Could not be determined");$("stagePlace").textContent="—";$("stageProvider").textContent="—"}
+  else if(state.ip){$("stageIp").textContent=ipDisp(state.ip);document.querySelector(".ip-line").classList.toggle("v6",isV6(state.ip));$("stagePlace").textContent=place||"—";$("stageProvider").textContent=state.isp||state.org||"—"}
+  else if(state.ipState==="error"){$("stageIp").textContent=tr("قابل تعیین نبود","Could not be determined");document.querySelector(".ip-line").classList.remove("v6");$("stagePlace").textContent="—";$("stageProvider").textContent="—"}
   $("stageFlag").textContent=flagEmoji(state.countryCode);
-  $("hIpFoot").textContent=state.ip||"—";
+  $("hIpFoot").textContent=ipDisp(state.ip)||"—";
   var done=channelsDone(),total=4;
   if(state.score!=null&&state.ipState==="done"){
     $("heroScore").textContent=state.score;
@@ -843,7 +848,7 @@ function render(){
   $("gCoordTag").textContent=(state.lat!=null)?("LAT "+Number(state.lat).toFixed(1)+" · LON "+Number(state.lon).toFixed(1)):"—";
   $("mmCoords").textContent=(state.lat!=null&&state.lon!=null)?(Number(state.lat).toFixed(1)+"° , "+Number(state.lon).toFixed(1)+"°"):"—";
   if(window.GlobeAPI&&state.lat!=null&&state.lon!=null){
-    var lbl=(state.city||state.country||"")+" · "+tr("موقعیت IP شما","Your IP location");
+    var lbl=globeLabel();
     var fly=globeIpSent!==state.ip;
     window.GlobeAPI.setTarget(state.lat,state.lon,lbl,fly);
     if(fly)globeIpSent=state.ip;
@@ -852,9 +857,9 @@ function render(){
   /* channels */
   var v6=isV6(state.ip);
   if(state.ipState==="done"&&state.ip){
-    if(!v6)chanSet("chanV4","ok",tr("دیده شد","Detected"),'<span class="mono" dir="ltr">'+esc(state.ip)+'</span>',tr("این همان آدرسی است که هر سایت ثبت می‌کند. اگر VPN روشن است، این باید آدرس خروجی تونل باشد، نه آدرس خانه‌تان.","This is the address every site logs. With a VPN on, this should be the tunnel exit, not your home address."),false);
+    if(!v6)chanSet("chanV4","ok",tr("دیده شد","Detected"),'<span class="mono" dir="ltr">'+esc(ipDisp(state.ip))+'</span>',tr("این همان آدرسی است که هر سایت ثبت می‌کند. اگر VPN روشن است، این باید آدرس خروجی تونل باشد، نه آدرس خانه‌تان.","This is the address every site logs. With a VPN on, this should be the tunnel exit, not your home address."),false);
     else chanSet("chanV4","na",tr("دیده نشد","Not detected"),tr("این اتصال با IPv6 جواب داد؛ آدرس IPv4 جداگانه‌ای از جست‌وجو برنگشت.","This connection answered over IPv6; no separate IPv4 address came back."),tr("نبودِ IPv4 نشت نیست؛ فقط یعنی این مسیر IPv6 است.","No IPv4 is not a leak; it only means this path is IPv6."),false);
-    if(v6)chanSet("chanV6","warn",tr("آشکار است","Exposed"),'<span class="mono" dir="ltr">'+esc(state.ip)+'</span>',tr("اگر VPN شما فقط IPv4 را پوشش می‌دهد، ترافیک IPv6 می‌تواند از کنار تونل رد شود — تنظیمات IPv6 تونل را بررسی کنید.","If your VPN covers IPv4 only, IPv6 traffic can pass beside the tunnel — check the tunnel's IPv6 settings."),false);
+    if(v6)chanSet("chanV6","warn",tr("آشکار است","Exposed"),'<span class="mono" dir="ltr">'+esc(ipDisp(state.ip))+'</span>',tr("اگر VPN شما فقط IPv4 را پوشش می‌دهد، ترافیک IPv6 می‌تواند از کنار تونل رد شود — تنظیمات IPv6 تونل را بررسی کنید.","If your VPN covers IPv4 only, IPv6 traffic can pass beside the tunnel — check the tunnel's IPv6 settings."),false);
     else chanSet("chanV6","ok",tr("دیده نشد","Not detected"),tr("هیچ آدرس IPv6ای دیده نشد.","No IPv6 address was detected."),tr("خبر خوبی است اگر VPN شما IPv6 را پوشش نمی‌دهد: کانالی برای نشت از کنار تونل نیست.","Good news if your VPN lacks IPv6 coverage: there is no side channel around the tunnel."),false);
   }else if(state.ipState==="error"){
     chanSet("chanV4","bad",tr("خطا","Error"),tr("جست‌وجوی آدرس پاسخ نداد.","The address lookup did not answer."),tr("اتصال را بررسی کنید و «تلاش دوباره» را بزنید.","Check the connection and press Try again."),false);
@@ -872,14 +877,15 @@ function render(){
     if(!state.rtcSupported)chanSet("chanRtc","na",tr("در دسترس نیست","Unavailable"),tr("WebRTC در این مرورگر در دسترس نیست یا مسدود است.","WebRTC is unavailable or blocked in this browser."),tr("وقتی WebRTC نیست، از این کانال هم چیزی نشت نمی‌کند.","With no WebRTC, nothing leaks through this channel either."),false);
     else{
       var foreign2=state.rtcPublic.filter(function(a){return state.ip&&a!==state.ip});
-      if(foreign2.length)chanSet("chanRtc","bad",tr("نشت پیدا شد","Leak found"),tr("آدرس عمومی دوم: ","Second public address: ")+'<span class="mono" dir="ltr">'+esc(foreign2.join(", "))+'</span>',tr("این آدرس با آی‌پی خروجی فرق دارد — احتمالاً آدرس واقعی شما از کنار تونل دیده می‌شود. WebRTC را در مرورگر محدود کنید یا تونلی بگیرید که آن را پوشش دهد.","This address differs from your exit IP — likely your real address beside the tunnel. Restrict WebRTC in the browser or use a tunnel that covers it."),false);
-      else if(state.rtcPublic.length)chanSet("chanRtc","warn",tr("آدرس عمومی عرضه شد","Public address offered"),'<span class="mono" dir="ltr">'+esc(state.rtcPublic.join(", "))+'</span>',tr("همان آدرس خروجی خودتان است؛ روی اتصال باز طبیعی است، اما هر سایتی می‌تواند آن را بپرسد.","It is your own exit address; expected on an open connection, but any site can ask for it."),false);
+      if(foreign2.length)chanSet("chanRtc","bad",tr("نشت پیدا شد","Leak found"),tr("آدرس عمومی دوم: ","Second public address: ")+'<span class="mono" dir="ltr">'+esc(foreign2.map(function(a){return ipDisp(a)}).join(", "))+'</span>',tr("این آدرس با آی‌پی خروجی فرق دارد — احتمالاً آدرس واقعی شما از کنار تونل دیده می‌شود. WebRTC را در مرورگر محدود کنید یا تونلی بگیرید که آن را پوشش دهد.","This address differs from your exit IP — likely your real address beside the tunnel. Restrict WebRTC in the browser or use a tunnel that covers it."),false);
+      else if(state.rtcPublic.length)chanSet("chanRtc","warn",tr("آدرس عمومی عرضه شد","Public address offered"),'<span class="mono" dir="ltr">'+esc(state.rtcPublic.map(function(a){return ipDisp(a)}).join(", "))+'</span>',tr("همان آدرس خروجی خودتان است؛ روی اتصال باز طبیعی است، اما هر سایتی می‌تواند آن را بپرسد.","It is your own exit address; expected on an open connection, but any site can ask for it."),false);
       else chanSet("chanRtc","ok",tr("نشت ندارد","No leak"),tr("هیچ آدرس عمومی‌ای عرضه نشد.","No public address was offered.")+(state.rtcPrivate.length?tr(" فقط آدرس‌های خصوصی/mDNS دیده شد که نشت عمومی نیستند."," Only private/mDNS addresses appeared, which are not a public leak."):""),tr("در یک زبانه تازه هم همین نتیجه را بگیرید؛ زبانه قدیمی ممکن است آدرس قبل از VPN را نگه دارد.","Retest in a fresh tab too; an old tab can keep a pre-VPN address."),false);
     }
   }else if(state.rtcState==="error"){
     chanSet("chanRtc","bad",tr("خطا","Error"),tr("تست WebRTC تمام نشد.","The WebRTC probe did not finish."),tr("با «تلاش دوباره» یک بار دیگر بگیرید.","Press Try again to re-run this channel."),true);
   }
   /* consistency rows */
+  function pair(k,v){return "<span class='pair'><span class='pk'>"+esc(k)+"</span><b><bdi>"+esc(v)+"</bdi></b></span>"}
   function crow(valsId,pillId,valsHtml,kind,label){
     $(valsId).innerHTML=valsHtml;setPill($(pillId),kind,label);
   }
@@ -887,14 +893,14 @@ function render(){
   if(state.ipState==="done"){
     if(state.dnsState==="done"&&state.dnsCountryCode&&state.countryCode){
       var mm=state.dnsCountryCode!==state.countryCode;
-      crow("cDnsVals","cDnsPill",tr("DNS: ","DNS: ")+"<b>"+esc(state.dnsCountryCode)+"</b>"+tr(" · آی‌پی: "," · IP: ")+"<b>"+esc(state.countryCode)+"</b>",mm?"bad":"ok",mm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"));
+      crow("cDnsVals","cDnsPill",pair("DNS",state.dnsCountryCode)+pair(tr("آی‌پی","IP"),state.countryCode),mm?"bad":"ok",mm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"));
     }else crow("cDnsVals","cDnsPill",tr("نتیجه DNS هنوز آماده نیست.","DNS result is not ready yet."),"checking",dict().checkingS);
-    if(ltz2&&state.tz){var tm=ltz2!==state.tz;crow("cTzVals","cTzPill",tr("دستگاه: ","Device: ")+"<b>"+esc(ltz2)+"</b>"+tr(" · آی‌پی: "," · IP: ")+"<b>"+esc(state.tz)+"</b>",tm?"warn":"ok",tm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"))}
+    if(ltz2&&state.tz){var tm=ltz2!==state.tz;crow("cTzVals","cTzPill",pair(tr("دستگاه","Device"),ltz2)+pair(tr("آی‌پی","IP"),state.tz),tm?"warn":"ok",tm?tr("ناسازگار","Mismatch"):tr("سازگار","Match"))}
     else crow("cTzVals","cTzPill","—","na",tr("نامشخص","Unknown"));
     var langs2=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"—"];
     var exp2=state.countryCode?COUNTRY_LANG[state.countryCode]:null;
     var prim2=(langs2[0]||"").split("-")[0].toLowerCase();
-    if(exp2){var lm=!(prim2===exp2||prim2==="en");crow("cLangVals","cLangPill",tr("مرورگر: ","Browser: ")+"<b>"+esc(langs2[0])+"</b>"+tr(" · معمولِ کشور آی‌پی: "," · typical for IP country: ")+"<b>"+esc(exp2)+"</b>",lm?"warn":"ok",lm?tr("نامعمول","Unusual"):tr("محتمل","Plausible"))}
+    if(exp2){var lm=!(prim2===exp2||prim2==="en");crow("cLangVals","cLangPill",pair(tr("مرورگر","Browser"),langs2[0])+pair(tr("معمولِ کشور آی‌پی","Typical for IP country"),exp2),lm?"warn":"ok",lm?tr("نامعمول","Unusual"):tr("محتمل","Plausible"))}
     else crow("cLangVals","cLangPill",tr("مرورگر: ","Browser: ")+"<b>"+esc(langs2[0])+"</b>","na",tr("خط مبنا ندارد","No baseline"));
   }
   /* deductions */
@@ -902,7 +908,7 @@ function render(){
   if(!state.deductions.length){ul.innerHTML="<li><span class='pts'>···</span><span>"+(state.ipState==="error"?tr("نتیجه‌ای برای نمایش نیست؛ جست‌وجوی آدرس ناموفق بود.","Nothing to show; the address lookup failed."):dict().running)+"</span></li>"}
   state.deductions.forEach(function(x){var li=document.createElement("li");if(x.clean)li.className="clean";li.innerHTML="<span class='pts'>"+(x.clean?"±0":"−"+x.pts+"%")+"</span><span><b>"+esc(x.title)+"</b>"+(x.detail?"<small>"+esc(x.detail)+"</small>":"")+"</span>";ul.appendChild(li)});
   /* snapshot */
-  $("sIp").textContent=state.ip||tr("قابل تعیین نبود","Could not be determined");
+  $("sIp").textContent=ipDisp(state.ip)||tr("قابل تعیین نبود","Could not be determined");
   $("sIpType").textContent=state.ip?(isV6(state.ip)?"IPv6":"IPv4"):tr("سرویس‌های جست‌وجو در دسترس نبودند.","Lookup services unreachable.");
   $("sLoc").textContent=place||"—";
   $("sLocSub").textContent=[state.region,state.postal?tr("کد پستی ","Postal ")+state.postal:"",state.lat!=null?("≈ "+Number(state.lat).toFixed(2)+", "+Number(state.lon).toFixed(2)):""].filter(Boolean).join(" · ")||"—";
@@ -990,16 +996,16 @@ $("copyIp").addEventListener("click",function(){if(!state.ip)return;if(navigator
 /* ================= tools (opt-in) ================= */
 $("runRtc").addEventListener("click",function(){var out=$("outRtc");out.textContent=tr("در حال گوش‌دادن به کاندیدها…","Listening for candidates…");probeRTC(4000).then(function(r){if(!r.supported){out.textContent=tr("WebRTC در این مرورگر در دسترس نیست.","WebRTC is unavailable or blocked.");return}
   var lines=[];
-  lines.push("Candidates: "+(r.all.length?r.all.join(", "):"none"));
-  lines.push(r.pub.length?("PUBLIC: "+r.pub.join(", ")):tr("هیچ آی‌پی عمومی‌ای لو نرفت.","No public address was exposed."));
+  lines.push("Candidates: "+(r.all.length?r.all.map(function(a){return ipDisp(a)}).join(", "):"none"));
+  lines.push(r.pub.length?("PUBLIC: "+r.pub.map(function(a){return ipDisp(a)}).join(", ")):tr("هیچ آی‌پی عمومی‌ای لو نرفت.","No public address was exposed."));
   if(r.priv.length)lines.push("Private / mDNS (not a public leak): "+r.priv.join(", "));
-  if(state.ip)lines.push("Exit IP: "+state.ip);
+  if(state.ip)lines.push("Exit IP: "+ipDisp(state.ip));
   out.textContent=lines.join("\n")})});
 $("runPorts").addEventListener("click",function(){var out=$("outPorts");var ports=[3000,5000,5173,8000,8080,8443];out.textContent=tr("در حال بررسی این دستگاه…","Probing this device…");var results=[];var jobs=ports.map(function(p){var t0=performance.now();var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},700);return fetch("http://127.0.0.1:"+p+"/",{mode:"no-cors",signal:ctl.signal,cache:"no-store"}).then(function(){clearTimeout(to);results.push(p+": RESPONDED "+Math.round(performance.now()-t0)+" ms")}).catch(function(){clearTimeout(to);results.push(p+": no response ("+Math.round(performance.now()-t0)+" ms)")})});Promise.all(jobs).then(function(){results.sort();out.textContent=results.join("\n")})});
 function readProbeCookie(){var m=document.cookie.match(/(?:^|;\s*)pcheck_probe=([^;]+)/);return m?m[1]:null}
 $("runCookie").addEventListener("click",function(){var out=$("outCookie");var before=readProbeCookie();var token=Math.random().toString(36).slice(2,10);try{document.cookie="pcheck_probe="+token+"; max-age=2592000; path=/; SameSite=Lax"}catch(e){}var after=readProbeCookie();var lines=[];if(before)lines.push(tr("توکن بازدید قبلی هنوز بود ("+before+")","A token from an earlier visit was still here ("+before+")"));if(after===token)lines.push(tr("توکن آزمایشی کاشته و خوانده شد ("+token+")","Test token planted and read back ("+token+")"));else if(!after)lines.push(tr("توکن نماند؛ کوکی‌ها مسدودند یا این بستر آن‌ها را پاک می‌کند.","The token did not stick. Cookies are blocked or cleared here."));out.textContent=lines.join("\n")});
 $("clearCookie").addEventListener("click",function(){try{document.cookie="pcheck_probe=; max-age=0; path=/"}catch(e){}$("outCookie").textContent=readProbeCookie()?tr("توکن هنوز هست.","Token still present."):tr("توکن پاک شد.","Test token cleared.")});
-$("runTech").addEventListener("click",function(){var gl=webglInfo();var bait=document.createElement("div");bait.className="adsbox ad-banner";bait.style.cssText="position:absolute;left:-9999px;width:300px;height:250px;";document.body.appendChild(bait);$("outTech").textContent=tr("در حال بررسی…","Checking…");setTimeout(function(){var blocked=bait.offsetHeight===0||getComputedStyle(bait).display==="none";bait.remove();$("outTech").textContent=["JavaScript: ON","Cookies: "+(navigator.cookieEnabled?"ENABLED":"DISABLED"),"WebGL: "+(gl.ok?("ON — "+String(gl.renderer).slice(0,44)):"OFF"),"Canvas: "+(canvasHash()!=="blocked"?("ON ("+canvasHash()+")"):"blocked"),"WebRTC: "+(window.RTCPeerConnection?"AVAILABLE":"unavailable"),"Do Not Track: "+(navigator.doNotTrack||"not set"),"Ad-block: "+(blocked?"likely active":"not detected"),"Touch: "+(navigator.maxTouchPoints>0?navigator.maxTouchPoints:"none")].join("\n")},350)});
+$("runTech").addEventListener("click",function(){var gl=webglInfo();var bait=document.createElement("div");bait.className="adsbox ad-banner";bait.style.cssText="position:absolute;left:-9999px;width:300px;height:250px;";document.body.appendChild(bait);$("outTech").textContent=tr("در حال بررسی…","Checking…");setTimeout(function(){var blocked=bait.offsetHeight===0||getComputedStyle(bait).display==="none";bait.remove();$("outTech").textContent=["JavaScript: ON","Cookies: "+(navigator.cookieEnabled?"ENABLED":"DISABLED"),"WebGL: "+(gl.ok?("ON — "+shorten(gl.renderer,72)):"OFF"),"Canvas: "+(canvasHash()!=="blocked"?("ON ("+canvasHash()+")"):"blocked"),"WebRTC: "+(window.RTCPeerConnection?"AVAILABLE":"unavailable"),"Do Not Track: "+(navigator.doNotTrack||"not set"),"Ad-block: "+(blocked?"likely active":"not detected"),"Touch: "+(navigator.maxTouchPoints>0?navigator.maxTouchPoints:"none")].join("\n")},350)});
 document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("toggle",function(){var c=dt.querySelector(".chev");if(c)c.textContent=dt.open?"−":"+"})});
 /* ================= observatory chrome: marquee, stars, progress, prev/next ================= */
 (function buildMarquee(){
@@ -1087,18 +1093,18 @@ function storyApply(){
     var hel=storyHeads[hi],hr=hel.getBoundingClientRect();
     var he=clamp01((vh*0.96-hr.top)/(vh*0.6));
     hel.style.setProperty("--e",he.toFixed(3));
-    hel.style.setProperty("--o",(0.5+0.5*he).toFixed(3));
+    hel.style.setProperty("--o",(0.55+0.45*he).toFixed(3));
     hel.style.setProperty("--ty",((1-he)*14).toFixed(1)+"px");
   }
   /* cards & blocks: appear on the way in, soften on the way out — reversible */
   for(var ti=0;ti<storyTargets.length;ti++){
     var t=storyTargets[ti],r=t.el.getBoundingClientRect();
     if(r.height===0&&r.top===0)continue;
-    var raw=(vh*0.97-r.top)/(vh*0.62);
+    var raw=(vh*0.97-r.top)/(vh*0.5);
     var e=clamp01((raw-t.delay)/Math.max(0.2,1-t.delay));
     var tall=r.height>vh*0.9;
-    var xo=tall?1:clamp01((r.bottom-vh*0.05)/(vh*0.42));
-    var o=tall?(0.45+0.55*e):(0.38+0.62*e*(0.3+0.7*xo));
+    var xo=tall?1:clamp01((r.bottom-vh*0.05)/(vh*0.34));
+    var o=tall?(0.62+0.38*e):(0.55+0.45*e*(0.35+0.65*xo));
     t.el.style.setProperty("--o",o.toFixed(3));
     t.el.style.setProperty("--ty",((1-e)*26-(1-xo)*14).toFixed(1)+"px");
     t.el.style.setProperty("--sc",(0.982+0.018*e).toFixed(4));
@@ -1108,7 +1114,7 @@ function storyApply(){
   var gp=document.querySelector(".globe-panel");
   if(gp){
     var gr=gp.getBoundingClientRect();
-    var g=clamp01((vh*0.95-gr.top)/(vh*1.2));
+    var g=clamp01((vh*0.95-gr.top)/(vh*0.95));
     window.__storyGlobe={rot:(g-0.55)*180,tilt:Math.sin(g*Math.PI)*9,zoom:0.93+g*0.14};
   }
 }
@@ -1328,7 +1334,7 @@ canvas.addEventListener("pointermove",function(e){
 function endPointer(e){delete pointers[e.pointerId];if(!Object.keys(pointers).length)dragging=false;lastPinch=0}
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
-canvas.addEventListener("wheel",function(e){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:0.92))},{passive:false});
+canvas.addEventListener("wheel",function(e){if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:0.92))}},{passive:false});
 function setZoom(z){zoom=Math.max(0.62,Math.min(1.65,z));$("gZoom").value=Math.round(zoom*100)}
 /* ---------- controls ---------- */
 $("gAuto").addEventListener("change",function(){auto=this.checked});
