@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
+html,body{height:100%}
 body{margin:0}
 :root{
   color-scheme:dark;
@@ -39,7 +39,7 @@ body{margin:0}
 }
 [dir="ltr"]{--sans:"Space Grotesk","Vazirmatn",-apple-system,"Segoe UI",Arial,sans-serif;--knob-x:19px;--fade-deg:90deg;--prog-deg:90deg}
 [dir="rtl"]{--knob-x:-19px;--fade-deg:270deg;--prog-deg:270deg}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.75;font-size:16px;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.75;font-size:16px;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
   radial-gradient(900px 600px at 88% -5%,rgba(38,64,140,.35),transparent 60%),
   radial-gradient(800px 700px at -10% 30%,rgba(10,90,90,.22),transparent 60%),
@@ -54,9 +54,9 @@ button{min-height:44px}
 bdi.ip,.ip{direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
 .skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:99;background:var(--cyan);color:#03222b;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
 .skip:focus{top:10px;color:#03222b}
-#progress{position:fixed;top:0;inset-inline-start:0;height:2px;width:0;background:linear-gradient(var(--prog-deg),var(--cyan),var(--lime));z-index:80}
+#progress{position:fixed;top:0;inset-inline-start:0;height:2px;width:16.66%;transition:width .6s ease;background:linear-gradient(var(--prog-deg),var(--cyan),var(--lime));z-index:80}
 /* ---------- header ---------- */
-header.top{position:sticky;top:0;z-index:60;background:rgba(4,7,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top{position:relative;flex:none;z-index:60;background:rgba(4,7,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1280px;margin:0 auto;padding:0 20px;min-height:var(--header-h);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .wordmark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.14em;white-space:nowrap;line-height:1.3}
 .wordmark small{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;letter-spacing:.34em;color:var(--muted)}
@@ -78,8 +78,13 @@ nav.anchors a[aria-current="true"]{color:var(--cyan);border-color:rgba(49,215,24
 .btn.small{padding:7px 15px;min-height:40px;font-size:13.5px}
 .btn[disabled]{opacity:.55;cursor:wait}
 /* ---------- layout & section heads ---------- */
-main{max-width:1280px;margin:0 auto;padding:10px 20px 8px;position:relative;z-index:1}
-section.block{margin:0 0 56px;scroll-margin-top:92px;position:relative}
+main{flex:1;min-height:0;width:100%;position:relative;z-index:1;overflow:hidden}
+.track{height:100%;transition:transform .95s cubic-bezier(.77,0,.18,1);will-change:transform}
+.page{--pad:max(20px,calc((100vw - 1280px)/2));height:100%;overflow-y:auto;overflow-x:clip;position:relative;padding:28px var(--pad) 64px;scrollbar-width:thin;scrollbar-color:rgba(126,166,224,.35) transparent;filter:brightness(.55);transition:filter .6s ease}
+.page.active{filter:none}
+.page .faq{margin-top:38px}
+.page>footer{margin:36px calc(-1 * var(--pad)) -64px;padding:0 var(--pad)}
+@media(prefers-reduced-motion:reduce){.track{transition:none}.page{transition:none}}
 .sec-head{margin:0 0 22px}
 .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;gap:14px;text-align:start;margin:0 0 12px;flex-wrap:wrap}
 .kicker .kick-pre{direction:ltr;unicode-bidi:isolate}
@@ -150,7 +155,7 @@ h1.ip-line.v6{font-size:clamp(19px,2.3vw,26px);line-height:1.5}
 @keyframes skpulse{50%{opacity:.55}}
 /* ---------- marquee ---------- */
 .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:15px 0;margin:44px 0 8px;direction:ltr;background:rgba(6,10,20,.55);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.marquee .track{display:flex;gap:56px;width:max-content;white-space:nowrap;font-family:var(--disp);font-weight:600;font-size:clamp(19px,2.4vw,27px);letter-spacing:.22em;color:#dbe7f7}
+.marquee .track{display:flex;gap:0;width:max-content;white-space:nowrap;font-family:var(--disp);font-weight:600;font-size:clamp(19px,2.4vw,27px);letter-spacing:.22em;color:#dbe7f7}
 .marquee .track span.dim{color:transparent;-webkit-text-stroke:1px rgba(147,168,196,.55)}
 .marquee .track b{color:var(--cyan);font-size:.62em;align-self:center}
 .marquee .track{will-change:transform}
@@ -173,7 +178,7 @@ h1.ip-line.v6{font-size:clamp(19px,2.3vw,26px);line-height:1.5}
 .minimap .mm-head span:last-child{color:var(--muted)}
 .minimap canvas{display:block;width:100%;height:132px}
 .origin .fly{margin-top:16px;width:100%}
-.globe-panel{overflow:hidden;display:flex;flex-direction:column}
+.globe-panel{display:flex;flex-direction:column}
 .globe-panel .gp-head{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line)}
 .globe-stage{position:relative;flex:1;min-height:420px;background:radial-gradient(600px 420px at 50% 42%,rgba(24,44,86,.35),transparent 70%)}
 @media(max-width:560px){.globe-stage{min-height:330px}}
@@ -186,7 +191,7 @@ h1.ip-line.v6{font-size:clamp(19px,2.3vw,26px);line-height:1.5}
 .globe-controls{display:flex;gap:18px 26px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-top:1px solid var(--line);background:rgba(5,9,19,.55)}
 .ctl{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);font-weight:600}
 .switch{position:relative;display:inline-block;width:42px;height:23px;flex:none}
-.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch input{position:absolute;-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;width:100%;height:100%;margin:0;cursor:pointer}
 .switch .tr{position:absolute;inset:0;background:rgba(126,166,224,.25);border-radius:999px;transition:background .2s;pointer-events:none}
 .switch .tr::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:#dbe7f7;transition:transform .2s}
 .switch input:checked + .tr{background:linear-gradient(120deg,#38bdf8,#22d3ee)}
@@ -287,14 +292,14 @@ table.kv tr:first-child th,table.kv tr:first-child td{border-top:none}
 .tool .out{font-family:var(--mono);font-size:12.5px;line-height:1.75;background:#040910;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:54px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;color:#9fe8f7}
 .tool .out:empty::before{content:attr(data-empty);color:var(--muted2);font-family:var(--sans)}
 .tool .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-/* ---------- scroll storytelling: every value is a pure function of scroll
-   position (set from JS as --o / --ty / --sc / --e). No transitions, no timers:
-   scrolling up replays the exact same frames in reverse. ---------- */
-html.story .reveal,html.story .story-child{opacity:var(--o,1);transform:translate3d(0,var(--ty,0px),0) scale(var(--sc,1));will-change:opacity,transform}
-html.story .sec-head{opacity:var(--o,1);transform:translate3d(0,var(--ty,0px),0);will-change:opacity,transform}
-html.story .sec-head .kicker::after{width:calc(64px * var(--e,1))}
-html.story .giant{will-change:transform,opacity}
-@media(prefers-reduced-motion:reduce){.marquee .track{will-change:auto}}
+/* ---------- marquee: a quiet time-based loop. Scroll now turns the book's
+   pages; it never drives content animation. ---------- */
+.marquee .track{animation:mqmove 30s linear infinite}
+@keyframes mqmove{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee .track{animation:none}}
+/* ---------- globe page: the observatory fills its own page ---------- */
+#globeSec{display:flex;flex-direction:column}
+#globeSec .globe-grid{flex:1;min-height:480px}
 /* ---------- fixed chrome: side dots, prev/next, pill ---------- */
 .sidenav{position:fixed;top:50%;transform:translateY(-50%);inset-inline-start:14px;z-index:55;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 @media(max-width:1560px){.sidenav{display:none}}
@@ -306,6 +311,7 @@ html.story .giant{will-change:transform,opacity}
 .sidenav a[aria-current="true"] .lb{opacity:1}
 .pn-btn{position:fixed;bottom:18px;z-index:55;display:inline-flex;align-items:center;gap:8px;background:rgba(8,13,26,.88);border:1px solid var(--line2);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:44px}
 .pn-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.pn-btn.off{opacity:.38}
 #nextBtn{inset-inline-start:18px}
 #prevBtn{inset-inline-end:18px}
 #toTop{position:fixed;bottom:76px;inset-inline-end:18px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(8,13,26,.9);color:var(--ink);font-size:17px;cursor:pointer;display:none}
@@ -332,13 +338,14 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 <header class="top">
   <div class="top-in">
     <div class="wordmark">PRIVACY CHECK<small>NETWORK OBSERVATORY</small></div>
-    <div class="live-ind"><span class="dot"></span><span data-i18n="liveW">زنده</span><b id="secNow">01 / 05</b></div>
+    <div class="live-ind"><span class="dot"></span><span data-i18n="liveW">زنده</span><b id="secNow">01 / 06</b></div>
     <nav class="anchors" aria-label="Sections">
       <a href="#verdictSec" data-nav data-sec="1"><span class="n">01</span><span data-i18n="navOverview">نمای کلی</span></a>
-      <a href="#channelsSec" data-nav data-sec="2"><span class="n">02</span><span data-i18n="navReport">گزارش</span></a>
-      <a href="#detailsSec" data-nav data-sec="3"><span class="n">03</span><span data-i18n="navDetails">جزئیات</span></a>
-      <a href="#toolsSec" data-nav data-sec="4"><span class="n">04</span><span data-i18n="navTools">ابزارها</span></a>
-      <a href="#learnSec" data-nav data-sec="5"><span class="n">05</span><span data-i18n="navGuide">راهنما</span></a>
+      <a href="#globeSec" data-nav data-sec="2"><span class="n">02</span><span data-i18n="navGlobe">کره</span></a>
+      <a href="#channelsSec" data-nav data-sec="3"><span class="n">03</span><span data-i18n="navReport">گزارش</span></a>
+      <a href="#detailsSec" data-nav data-sec="4"><span class="n">04</span><span data-i18n="navDetails">جزئیات</span></a>
+      <a href="#toolsSec" data-nav data-sec="5"><span class="n">05</span><span data-i18n="navTools">ابزارها</span></a>
+      <a href="#learnSec" data-nav data-sec="6"><span class="n">06</span><span data-i18n="navGuide">راهنما</span></a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language / زبان">
       <button type="button" id="langFa" class="active">فارسی</button>
@@ -350,15 +357,17 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 
 <nav class="sidenav" aria-hidden="true">
   <a href="#verdictSec" data-side data-sec="1"><span class="d"></span><span class="lb">01 · OVERVIEW</span></a>
-  <a href="#channelsSec" data-side data-sec="2"><span class="d"></span><span class="lb">02 · REPORT</span></a>
-  <a href="#detailsSec" data-side data-sec="3"><span class="d"></span><span class="lb">03 · DETAILS</span></a>
-  <a href="#toolsSec" data-side data-sec="4"><span class="d"></span><span class="lb">04 · LAB</span></a>
-  <a href="#learnSec" data-side data-sec="5"><span class="d"></span><span class="lb">05 · GUIDE</span></a>
+  <a href="#globeSec" data-side data-sec="2"><span class="d"></span><span class="lb">02 · GLOBE</span></a>
+  <a href="#channelsSec" data-side data-sec="3"><span class="d"></span><span class="lb">03 · REPORT</span></a>
+  <a href="#detailsSec" data-side data-sec="4"><span class="d"></span><span class="lb">04 · DETAILS</span></a>
+  <a href="#toolsSec" data-side data-sec="5"><span class="d"></span><span class="lb">05 · LAB</span></a>
+  <a href="#learnSec" data-side data-sec="6"><span class="d"></span><span class="lb">06 · GUIDE</span></a>
 </nav>
 
-<main>
+<main id="bookMain">
+  <div class="track" id="bookTrack">
   <!-- ======= 01 · OVERVIEW / HERO ======= -->
-  <section class="block hero" id="verdictSec" aria-labelledby="verdictH">
+  <section class="block page hero active" id="verdictSec" aria-labelledby="verdictH">
     <div class="giant" aria-hidden="true">PRIVACY</div>
     <div class="errbar" id="errBar" role="alert">
       <b data-i18n="errTitle">بررسی کامل نشد</b>
@@ -415,11 +424,13 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     <!-- marquee -->
     <div class="marquee" aria-hidden="true"><div class="track" id="mqTrack"></div></div>
 
-    <!-- globe -->
-    <div style="margin-top:38px">
+  </section>
+
+  <!-- ======= 02 · GLOBE: its own page, driven only by its own controls ======= -->
+  <section class="block page" id="globeSec" aria-labelledby="globeH">
       <div class="sec-head">
-        <p class="kicker">Live IP Geography / Network Observatory</p>
-        <h2 class="sec" data-i18n="globeH">جغرافیای زندهٔ آی‌پی</h2>
+        <p class="kicker">Live IP Geography / 02 · Network Observatory</p>
+        <h2 class="sec" id="globeH" data-i18n="globeH">جغرافیای زندهٔ آی‌پی</h2>
         <p class="lede" data-i18n="globeLede">کشور و موقعیت تقریبی آی‌پی عمومی شما، روی نقشهٔ واقعی مرز کشورها نمایش داده می‌شود.</p>
       </div>
       <div class="globe-grid">
@@ -459,13 +470,12 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
           </div>
         </div>
       </div>
-    </div>
   </section>
 
-  <!-- ======= 02 · REPORT: inspection console ======= -->
-  <section class="block" id="channelsSec" aria-labelledby="chanH">
+  <!-- ======= 03 · REPORT: inspection console ======= -->
+  <section class="block page" id="channelsSec" aria-labelledby="chanH">
     <div class="sec-head">
-      <p class="kicker">Inspection / 02</p>
+      <p class="kicker">Inspection / 03</p>
       <h2 class="sec" id="chanH" data-i18n="consoleH">کنسول بازرسی</h2>
       <p class="lede" data-i18n="chanLede">یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.</p>
     </div>
@@ -503,7 +513,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
 
     <div class="sec-head" style="margin-top:44px">
-      <p class="kicker">Privacy Report / 02</p>
+      <p class="kicker">Privacy Report / 03</p>
       <h2 class="sec" data-i18n="scoreH">امتیاز و گزارش حریم خصوصی</h2>
       <p class="lede" data-i18n="consistLede">امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.</p>
     </div>
@@ -522,7 +532,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
 
     <div class="sec-head" style="margin-top:44px">
-      <p class="kicker">Snapshot / 02</p>
+      <p class="kicker">Snapshot / 03</p>
       <h2 class="sec" data-i18n="snapH">اتصال شما، از نگاه اینترنت</h2>
     </div>
     <div class="snap">
@@ -539,9 +549,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   </section>
 
   <!-- ======= 03 · DETAILS ======= -->
-  <section class="block" id="detailsSec">
+  <section class="block page" id="detailsSec">
     <div class="sec-head">
-      <p class="kicker">Technical / 03</p>
+      <p class="kicker">Technical / 04</p>
       <h2 class="sec" data-i18n="detailsH">جزئیات فنی و بررسی‌های تطبیقی</h2>
     </div>
     <details class="more" id="detailsBox"><summary><span data-i18n="fullDetail">جزئیات فنی کامل</span><span class="chev">+</span></summary><div class="body"><table class="kv" id="detailTable"><tbody></tbody></table></div></details>
@@ -554,9 +564,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   </section>
 
   <!-- ======= 04 · TOOLS LAB ======= -->
-  <section class="block" id="toolsSec" aria-labelledby="toolsH">
+  <section class="block page" id="toolsSec" aria-labelledby="toolsH">
     <div class="sec-head">
-      <p class="kicker">Tools Lab / 04</p>
+      <p class="kicker">Tools Lab / 05</p>
       <h2 class="sec" id="toolsH" data-i18n="toolsH">آزمایشگاه ابزارها</h2>
       <p class="lede" data-i18n="toolsLede">این ابزارها فقط وقتی اجرا می‌شوند که خودتان دکمه‌شان را بزنید — هیچ‌کدام خودکار اجرا نمی‌شوند.</p>
     </div>
@@ -569,9 +579,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   </section>
 
   <!-- ======= 05 · GUIDE ======= -->
-  <section class="block" id="learnSec" aria-labelledby="howH">
+  <section class="block page" id="learnSec" aria-labelledby="howH">
     <div class="sec-head">
-      <p class="kicker">Guide / 05</p>
+      <p class="kicker">Guide / 06</p>
       <h2 class="sec" id="howH" data-i18n="howH">این بررسی چطور کار می‌کند؟</h2>
     </div>
     <div class="how">
@@ -586,9 +596,8 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
       <article class="card"><h3 data-i18n="a3h">اثر انگشت مرورگر: چهره‌ای که نمی‌توانید بردارید</h3><p data-i18n="a3p1">حتی بدون کوکی، ترکیب user-agent، ابعاد صفحه، فونت‌ها، سخت‌افزار گرافیک، Canvas، منطقه زمانی و زبان‌ها شما را بین هزاران دستگاه متمایز می‌کند. برای همین این صفحه به «سازگاری» اهمیت می‌دهد: آی‌پی آلمان، ساعت شیکاگو و زبانی نامرتبط، شما را به‌یادماندنی‌تر می‌کند. بهترین حالت، معمولی‌بودن است: مرورگر رایج، زبان و ساعت سازگار با آی‌پی و DNS هم‌کشور با خروجی.</p></article>
       <article class="card"><h3 data-i18n="a4h">آی‌پی را روی دستگاه‌های خودتان پیدا کنید</h3><ul data-i18n-html="a4list"><li><b>ویندوز:</b> Settings → Network &amp; internet → اتصال شما → Properties</li><li><b>مک:</b> System Settings → Wi-Fi → Details</li><li><b>اندروید:</b> Settings → About phone → Status</li><li><b>آیفون:</b> Settings → Wi-Fi → علامت ⓘ کنار شبکه</li><li><b>مودم:</b> صفحه مدیریت مودم (اغلب 192.168.0.1) آی‌پی عمومی خانه را در بخش Status/WAN نشان می‌دهد.</li></ul><p data-i18n="a4p">تفاوت را یادتان باشد: آدرس داخل تنظیمات معمولاً «محلی» است و فقط داخل شبکه شما معنا دارد؛ آدرس «عمومی» همان عدد بالای این گزارش است که اینترنت می‌بیند.</p></article>
     </div>
-  </section>
 
-  <section class="block faq" aria-labelledby="faqH">
+  <section class="faq" aria-labelledby="faqH">
     <h2 class="sec" id="faqH" data-i18n="faqH">پرسش‌ها</h2>
     <details><summary><span data-i18n="q1">آیا امتیاز من جایی ذخیره یا ارسال می‌شود؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q1a">نه. جست‌وجوهای شناسایی آی‌پی درخواست‌های معمولی به سرویس‌های عمومی‌اند و امتیاز در همین تب محاسبه می‌شود و با بستن تب از بین می‌رود.</div></details>
     <details><summary><span data-i18n="q2">چرا شهر من اشتباه است؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q2a">مکان از روی آی‌پی حدس زده می‌شود، نه از GPS دستگاه. اپراتورها ترافیک را از هاب‌های منطقه‌ای عبور می‌دهند و دیتابیس‌ها هم گاهی عقب‌اند. دقت معمولاً در حد شهر است، نه محله.</div></details>
@@ -598,7 +607,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     <details><summary><span data-i18n="q6">پنهان‌کردن آی‌پی قانونی است؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q6a">استفاده از VPN/پروکسی در بیشتر کشورها قانونی است، هرچند بعضی کشورها آن را محدود می‌کنند. این صفحه ابزار اندازه‌گیری است، نه مشاوره حقوقی.</div></details>
     <details><summary><span data-i18n="q7">نتیجه تمیز یعنی هیچ نشتی ندارم؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q7a">نه. این تست فقط چیزی را می‌بیند که مرورگر نشان می‌دهد؛ برای دیدن همه ترافیک دستگاه، باید در سطح شبکه (مثلاً با ضبط بسته‌ها) بررسی کرد. بعد از هر تغییر در VPN، مرورگر یا سیستم‌عامل، هر چهار کانال را دوباره تست کنید — و اگر نتیجه‌ای عجیب دیدید، در یک زبانه تازه دوباره بگیرید، چون زبانه قدیمی ممکن است آدرس قبل از VPN را نگه داشته باشد.</div></details>
   </section>
-</main>
 
 <footer><div class="foot">
   <div><h4>Privacy Check</h4><p data-i18n="footAbout">بررسی سازگاری اتصال در همین زبانه؛ بدون ردیاب، بدون تبلیغ.</p></div>
@@ -607,6 +615,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <div><h4 data-i18n="footLearn">یادگیری</h4><ul><li><a href="#learnSec" data-i18n="fIp">آی‌پی شما</a></li><li><a href="#learnSec" data-i18n="fVpn">نشت VPN و پروکسی</a></li><li><a href="#learnSec" data-i18n="fFinger">اثر انگشت</a></li><li><a href="#faqH" data-i18n="faqH">پرسش‌ها</a></li></ul></div>
   <div class="fine"><span id="footStamp">—</span><span data-i18n="fineNote">مکان‌یابی آی‌پی تقریبی و در حد شهر است.</span></div>
 </div></footer>
+  </section>
+  </div>
+</main>
 
 <button class="pn-btn" id="nextBtn" type="button"><span data-i18n="nextB">بعدی</span> ↓</button>
 <button class="pn-btn" id="prevBtn" type="button"><span data-i18n="prevB">قبلی</span> ↑</button>
@@ -618,7 +629,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 var $=function(id){return document.getElementById(id)};
 var lang='fa';
 var EN={
-skip:"Skip to the result",navOverview:"Overview",navReport:"Report",navDetails:"Details",navTools:"Tools",navGuide:"Guide",
+skip:"Skip to the result",navOverview:"Overview",navGlobe:"Globe",navReport:"Report",navDetails:"Details",navTools:"Tools",navGuide:"Guide",
 liveW:"LIVE",heroKick:"Observable signals",heroLede:"Your IP, location, provider and browser trail — exactly what every site sees the moment you arrive; watch it here, live and in two languages.",
 ctaReport:"Full report ↓",ctaTools:"Tools lab",liveSignal:"Live signal",
 yourIp:"Your public IP — what every site sees",copyIp:"Copy IP",copied:"Copied ✓",
@@ -664,7 +675,7 @@ footAbout:"Connection consistency check, in this tab — no trackers, no ads.",f
 nextB:"Next",prevB:"Previous",trustPill:"Live report · No data stored · In your browser"
 };
 var FA={
-skip:"پرش به نتیجه بررسی",navOverview:"نمای کلی",navReport:"گزارش",navDetails:"جزئیات",navTools:"ابزارها",navGuide:"راهنما",
+skip:"پرش به نتیجه بررسی",navOverview:"نمای کلی",navGlobe:"کره",navReport:"گزارش",navDetails:"جزئیات",navTools:"ابزارها",navGuide:"راهنما",
 liveW:"زنده",heroKick:"سیگنال‌های قابل مشاهده",heroLede:"آی‌پی، مکان، ارائه‌دهنده و ردپای مرورگرتان — همان چیزی که هر سایتی در لحظهٔ ورود می‌بیند؛ این‌جا شفاف، زنده و دوزبانه ببینیدش.",
 ctaReport:"گزارش کامل ↓",ctaTools:"آزمایشگاه ابزارها",liveSignal:"سیگنال زنده",
 yourIp:"آی‌پی عمومی شما — همان چیزی که هر سایت می‌بیند",copyIp:"کپی آی‌پی",copied:"کپی شد ✓",
@@ -726,7 +737,6 @@ function applyLang(l){
   render();
   if(state.ipState==="done"){computeScore();render()} /* deduction rows are stored as ready-made strings — rebuild them in the new language */
   if(window.GlobeAPI&&state.lat!=null&&state.lon!=null)window.GlobeAPI.setLabel(globeLabel());
-  queueStory(); /* section heights change with language — re-scrub the story */
 }
 $("langFa").addEventListener("click",function(){applyLang('fa')});
 $("langEn").addEventListener("click",function(){applyLang('en')});
@@ -789,7 +799,7 @@ function chanSet(id,kind,label,evHtml,nextText,showRetry){
   setPill(card.querySelector("[data-pill]"),kind,label);
   card.querySelector("[data-ev]").innerHTML=evHtml;
   card.querySelector("[data-next]").textContent=nextText||"";
-  var r=card.querySelector("[data-retry]");if(r){r.hidden=!showRetry;if(showRetry){var sec=card.closest(".reveal");if(sec)sec.classList.add("in")}}
+  var r=card.querySelector("[data-retry]");if(r)r.hidden=!showRetry;
 }
 function channelsDone(){
   var n=0;
@@ -949,7 +959,6 @@ function render(){
   $("tLang").innerHTML=[[tr("زبان‌های مرورگر","Browser languages"),esc(langs3.join(", "))],[tr("زبان اصلی","Primary language"),esc(langs3[0]||"—")],[tr("زبان معمول کشور آی‌پی","Typical for address country"),esc(exp3?exp3+" ("+(state.countryCode||"")+")":tr("خط مبنای واحدی ندارد","No single baseline"))],[tr("زبان در برابر آی‌پی","Language vs address"),langFlag]].map(function(rw){return"<tr><th>"+rw[0]+"</th><td>"+rw[1]+"</td></tr>"}).join("");
   var social=[["Google / YouTube","google.com"],["Facebook","facebook.com"],["Instagram","instagram.com"],["X","x.com"],["TikTok","tiktok.com"],["LinkedIn","linkedin.com"],["GitHub","github.com"]];
   $("tSocial").innerHTML=social.map(function(s){return"<tr><th>"+esc(s[0])+"</th><td><a href='https://"+s[1]+"' target='_blank' rel='noopener'>"+s[1]+"</a> · "+flag("NOT PROBED","na")+"</td></tr>"}).join("");
-  queueStory();
 }
 document.querySelectorAll("[data-retry]").forEach(function(b){
   b.addEventListener("click",function(){
@@ -1020,139 +1029,115 @@ document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("t
 (function buildMarquee(){
   var words=["PUBLIC IP","DNS","WEBRTC","CANVAS","TIMEZONE","LANGUAGE","FINGERPRINT","COOKIES"];
   var seq=words.map(function(w,i){return "<span class='"+(i%2?"dim":"")+"'>"+w+"</span><b>◆</b>"}).join("");
-  $("mqTrack").innerHTML="<div style='display:flex;gap:56px;align-items:center'>"+seq+"</div><div style='display:flex;gap:56px;align-items:center'>"+seq+"</div>";
+  $("mqTrack").innerHTML="<div style='display:flex;gap:56px;align-items:center;padding-right:56px'>"+seq+"</div><div style='display:flex;gap:56px;align-items:center;padding-right:56px'>"+seq+"</div>";
 })();
 (function stars(){
   var cv=$("stars"),ctx=cv.getContext("2d");if(!ctx)return;
   var W,H,pts=[],reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;pts=[];var n=Math.min(170,Math.floor(W*H/11000));for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,c:Math.random()<.16?"185,242,77":(Math.random()<.3?"49,215,245":"210,225,245"),p:Math.random()*6.28,d:Math.random()*.75+.25})}
-  function draw(t){ctx.clearRect(0,0,W,H);for(var i=0;i<pts.length;i++){var s=pts[i];var a=.25+.55*Math.abs(Math.sin(s.p+(reduced?0:t/2600)));ctx.beginPath();ctx.arc(s.x,(s.y+(window.__storyScrollY||0)*0.12*s.d)%H,s.r,0,6.29);ctx.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";ctx.fill()}if(!reduced)requestAnimationFrame(draw)}
+  function draw(t){ctx.clearRect(0,0,W,H);for(var i=0;i<pts.length;i++){var s=pts[i];var a=.25+.55*Math.abs(Math.sin(s.p+(reduced?0:t/2600)));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";ctx.fill()}if(!reduced)requestAnimationFrame(draw)}
   size();window.addEventListener("resize",size);requestAnimationFrame(draw);
 })();
-var SECS=["verdictSec","channelsSec","detailsSec","toolsSec","learnSec"];
-function currentSec(){var y=window.scrollY+window.innerHeight*.35,cur=0;SECS.forEach(function(id,i){var el=$(id);if(el&&el.offsetTop<=y)cur=i});return cur}
-function goSec(i){i=Math.max(0,Math.min(SECS.length-1,i));var el=$(SECS[i]);if(el)el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
-$("nextBtn").addEventListener("click",function(){goSec(currentSec()+1)});
-$("prevBtn").addEventListener("click",function(){goSec(currentSec()-1)});
-$("flyBtn").addEventListener("click",function(){if(window.GlobeAPI)window.GlobeAPI.flyHome();$("globeStage").scrollIntoView({behavior:"smooth",block:"center"})});
-/* back to top + progress */
-var toTop=$("toTop");
-window.addEventListener("scroll",function(){
-  toTop.classList.toggle("show",window.scrollY>700);
-  var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;
-  $("progress").style.width=(max>0?(window.scrollY/max*100):0)+"%";
-  queueStory();
+/* ================= the book: full-screen pages, scroll turns the page ======
+   The site is a book of full-screen pages. A scroll gesture at a page's edge
+   turns to the next/previous page with one cinematic slide; inside a page,
+   scrolling behaves normally until the edge is reached. The globe is NOT
+   part of any scroll effect — it answers only to its own controls (drag,
+   auto-rotate, speed and zoom sliders, Ctrl+scroll, pinch). */
+var PAGES=["verdictSec","globeSec","channelsSec","detailsSec","toolsSec","learnSec"];
+var pageIdx=0,pageLock=false;
+var bookEl=$("bookMain"),trackEl=$("bookTrack");
+var reducedMq=window.matchMedia("(prefers-reduced-motion: reduce)");
+function pageEl(i){return $(PAGES[i])}
+function applyPage(){
+  trackEl.style.transform="translate3d(0,"+(-pageIdx*100)+"%,0)";
+  PAGES.forEach(function(id,i){var p=$(id);if(p)p.classList.toggle("active",i===pageIdx)});
+  $("secNow").textContent="0"+(pageIdx+1)+" / 0"+PAGES.length;
+  $("progress").style.width=((pageIdx+1)/PAGES.length*100)+"%";
+  document.querySelectorAll("[data-nav]").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+PAGES[pageIdx]?"true":"false")});
+  document.querySelectorAll("[data-side]").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+PAGES[pageIdx]?"true":"false")});
+  $("prevBtn").classList.toggle("off",pageIdx===0);
+  $("nextBtn").classList.toggle("off",pageIdx===PAGES.length-1);
+  $("toTop").classList.toggle("show",pageIdx>0);
+  try{history.replaceState(null,"","#"+PAGES[pageIdx])}catch(e){}
+}
+function scrollPageTo(id){
+  var page=pageEl(pageIdx),el=document.getElementById(id);
+  if(!page||!el||el===page)return;
+  var top=0,n=el;
+  while(n&&n!==page){top+=n.offsetTop;n=n.offsetParent}
+  page.scrollTo({top:Math.max(0,top-84),behavior:reducedMq.matches?"auto":"smooth"});
+}
+function goToPage(i,innerId){
+  i=Math.max(0,Math.min(PAGES.length-1,i));
+  if(i===pageIdx){if(innerId)scrollPageTo(innerId);return}
+  pageIdx=i;applyPage();
+  pageLock=true;
+  setTimeout(function(){pageLock=false;if(innerId)scrollPageTo(innerId)},reducedMq.matches?60:980);
+}
+$("nextBtn").addEventListener("click",function(){goToPage(pageIdx+1)});
+$("prevBtn").addEventListener("click",function(){goToPage(pageIdx-1)});
+$("toTop").addEventListener("click",function(){goToPage(0)});
+$("flyBtn").addEventListener("click",function(){goToPage(PAGES.indexOf("globeSec"));if(window.GlobeAPI)window.GlobeAPI.flyHome()});
+/* wheel: at a page edge, the gesture turns the page instead of scrolling */
+bookEl.addEventListener("wheel",function(e){
+  if(e.ctrlKey||e.metaKey)return; /* pinch-zoom and the globe's Ctrl+zoom keep working */
+  var page=pageEl(pageIdx);if(!page)return;
+  if(pageLock){e.preventDefault();return}
+  var dy=e.deltaY;if(Math.abs(dy)<2)return;
+  var atTop=page.scrollTop<=1,atBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
+  if(dy>0&&atBottom){e.preventDefault();goToPage(pageIdx+1)}
+  else if(dy<0&&atTop){e.preventDefault();goToPage(pageIdx-1)}
+},{passive:false});
+/* touch: a swipe that starts at a page edge turns the page */
+var tsY=0,tsTop=false,tsBottom=false,tsMulti=false;
+bookEl.addEventListener("touchstart",function(e){
+  if(e.touches.length>1){tsMulti=true;return}
+  tsMulti=false;tsY=e.touches[0].clientY;
+  var page=pageEl(pageIdx);if(!page)return;
+  tsTop=page.scrollTop<=1;tsBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
 },{passive:true});
-toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
-/* scroll-spy: nav, side dots, header counter */
-if("IntersectionObserver" in window){
-  var spy=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){
-    var idx=SECS.indexOf(en.target.id)+1;
-    document.querySelectorAll("[data-nav]").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+en.target.id?"true":"false")});
-    document.querySelectorAll("[data-side]").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+en.target.id?"true":"false")});
-    if(idx>0)$("secNow").textContent="0"+idx+" / 05";
-  }})},{rootMargin:"-30% 0px -60% 0px"});
-  SECS.forEach(function(id){var s=$(id);if(s)spy.observe(s)});
-}
-/* ================= scroll storytelling =================
-   Every animated value on the page is a pure function of the scroll position:
-   no timers, no easing curves, no pinned/hijacked sections. Scrolling down
-   plays the story forward; scrolling up replays the identical frames in
-   reverse. With prefers-reduced-motion the engine stays off and the page is
-   fully static and fully visible. */
-var storyOn=false,storyQueued=false,storyTargets=[],storyHeads=[],mqHalf=0;
-var giantEl=document.querySelector(".giant");
-function clamp01(v){return v<0?0:v>1?1:v}
-function storyCollect(){
-  storyTargets=[];storyHeads=[];
-  document.querySelectorAll(".sec-head").forEach(function(el){storyHeads.push(el)});
-  function add(el,delay,par){
-    if(!el)return;
-    el.classList.add("story-child");
-    storyTargets.push({el:el,delay:delay||0,par:par||0});
-  }
-  /* The story lives only on the journey — hero → marquee → globe → report.
-     Reading matter (guide texts, tables, tools, FAQ) is deliberately NOT
-     collected: it stays plain, stable and readable, with no scroll effects. */
-  var heroKids=document.querySelectorAll(".hero-grid > div");
-  add(heroKids[0],0,-0.05);            /* hero text column drifts slower… */
-  add(heroKids[1],0.05,0.07);          /* …the IP card counter-drifts: depth */
-  add(document.querySelector(".origin"),0.02,-0.03);
-  add(document.querySelector(".globe-panel"),0.06,0.03);
-  add(document.querySelector(".console-bar"),0,0);
-  [[".channels",".chan"],[".score-grid","*"],[".snap",".cell"]].forEach(function(pair){
-    document.querySelectorAll(pair[0]).forEach(function(group){
-      group.querySelectorAll(":scope > "+pair[1]).forEach(function(kid,i){
-        add(kid,Math.min(0.34,i*0.07),0);
-      });
-    });
+bookEl.addEventListener("touchend",function(e){
+  if(tsMulti||pageLock)return;
+  var dy=tsY-e.changedTouches[0].clientY;
+  if(dy>70&&tsBottom)goToPage(pageIdx+1);
+  else if(dy<-70&&tsTop)goToPage(pageIdx-1);
+},{passive:true});
+/* keyboard: arrows scroll inside the page first, then turn it */
+document.addEventListener("keydown",function(e){
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  if(e.key===" "&&t&&(t.tagName==="BUTTON"||t.tagName==="A"||t.tagName==="SUMMARY"))return;
+  var page=pageEl(pageIdx);if(!page)return;
+  var atTop=page.scrollTop<=1,atBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
+  if(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" "){
+    if(atBottom){e.preventDefault();goToPage(pageIdx+1)}
+    else if(e.key!=="ArrowDown"){e.preventDefault();page.scrollBy({top:page.clientHeight*0.9,behavior:"smooth"})}
+  }else if(e.key==="ArrowUp"||e.key==="PageUp"){
+    if(atTop){e.preventDefault();goToPage(pageIdx-1)}
+    else if(e.key==="PageUp"){e.preventDefault();page.scrollBy({top:-page.clientHeight*0.9,behavior:"smooth"})}
+  }else if(e.key==="Home"){e.preventDefault();goToPage(0)}
+  else if(e.key==="End"){e.preventDefault();goToPage(PAGES.length-1)}
+});
+/* every in-page anchor becomes a page turn (plus an inner jump when needed) */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(e){
+    var id=a.getAttribute("href").slice(1);if(!id)return;
+    var el=document.getElementById(id);if(!el)return;
+    for(var i=0;i<PAGES.length;i++){var p=$(PAGES[i]);if(p===el){e.preventDefault();goToPage(i);return}if(p.contains(el)){e.preventDefault();goToPage(i,id);return}}
   });
-  var trk=$("mqTrack");mqHalf=trk?trk.scrollWidth/2:0;
-}
-function storyApply(){
-  storyQueued=false;
-  if(!storyOn)return;
-  var vh=window.innerHeight,y=window.scrollY||0;
-  window.__storyScrollY=y;
-  var doc=document.documentElement,max=doc.scrollHeight-vh;
-  doc.style.setProperty("--sp",(max>0?clamp01(y/max):0).toFixed(4));
-  /* hero scene: the giant word drifts up and dissolves as you leave it */
-  if(giantEl){
-    giantEl.style.transform="translate(-50%,"+(-Math.min(y,vh)*0.16).toFixed(1)+"px)";
-    giantEl.style.opacity=String(1-clamp01(y/(vh*0.85))*0.5);
-  }
-  /* marquee: scrubbed by scroll, not by time */
-  var trk=$("mqTrack");
-  if(trk&&mqHalf>0)trk.style.transform="translateX("+(-((y*0.45)%mqHalf)).toFixed(1)+"px)";
-  /* section heads: fade/slide in, kicker rule grows with progress */
-  for(var hi=0;hi<storyHeads.length;hi++){
-    var hel=storyHeads[hi],hr=hel.getBoundingClientRect();
-    var he=clamp01((vh*0.96-hr.top)/(vh*0.6));
-    hel.style.setProperty("--e",he.toFixed(3));
-    hel.style.setProperty("--o",(0.55+0.45*he).toFixed(3));
-    hel.style.setProperty("--ty",((1-he)*14).toFixed(1)+"px");
-  }
-  /* cards & blocks: appear on the way in, soften on the way out — reversible */
-  for(var ti=0;ti<storyTargets.length;ti++){
-    var t=storyTargets[ti],r=t.el.getBoundingClientRect();
-    if(r.height===0&&r.top===0)continue;
-    var raw=(vh*0.97-r.top)/(vh*0.5);
-    var e=clamp01((raw-t.delay)/Math.max(0.2,1-t.delay));
-    var tall=r.height>vh*0.9;
-    var xo=tall?1:clamp01((r.bottom-vh*0.05)/(vh*0.34));
-    var o=tall?(0.62+0.38*e):(0.55+0.45*e*(0.35+0.65*xo));
-    var ty=(1-e)*26-(1-xo)*14;
-    if(t.par)ty+=t.par*(vh/2-(r.top+r.height/2)); /* parallax depth, still a pure function of scroll */
-    t.el.style.setProperty("--o",o.toFixed(3));
-    t.el.style.setProperty("--ty",ty.toFixed(1)+"px");
-    t.el.style.setProperty("--sc",(0.982+0.018*e).toFixed(4));
-  }
-  /* globe scene: extra rotation, tilt and zoom scrubbed by the panel's journey
-     through the viewport; added on top of drag + auto-rotate, never replacing them */
-  var gp=document.querySelector(".globe-panel");
-  if(gp){
-    var gr=gp.getBoundingClientRect();
-    /* journey progress: 0 as the panel enters, 0.5 centred, 1 as it leaves.
-       Rotation sweeps ±120° across the journey and zoom peaks at the centre —
-       exactly where the scroll offset is zero and the globe sits on the IP
-       location. Scrolling back up replays the same arc in reverse. */
-    var p=clamp01((vh-gr.top)/(vh+gr.height));
-    var sway=Math.sin(p*Math.PI);
-    window.__storyGlobe={rot:(p-0.5)*240,tilt:sway*10,zoom:0.94+sway*0.16};
-  }
-}
-function queueStory(){
-  if(!storyOn||storyQueued)return;
-  storyQueued=true;requestAnimationFrame(storyApply);
-}
-if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-  storyOn=true;
-  document.documentElement.classList.add("story");
-  storyCollect();
-  window.__storyUpdate=queueStory;
-  window.addEventListener("resize",function(){storyCollect();queueStory()});
-  storyApply();
-}
+});
+/* open on the page named by the URL hash, if any */
+(function initBook(){
+  var h=(location.hash||"").slice(1),idx=0,inner=null;
+  if(h){var el=document.getElementById(h);if(el){for(var i=0;i<PAGES.length;i++){var p=$(PAGES[i]);if(p===el){idx=i;break}if(p.contains(el)){idx=i;inner=h;break}}}}
+  pageIdx=idx;
+  trackEl.style.transition="none";
+  applyPage();
+  requestAnimationFrame(function(){trackEl.style.transition=""});
+  if(inner)setTimeout(function(){scrollPageTo(inner)},120);
+})();
+
 /* boot: restore the saved language choice so a refresh keeps it */
 try{var savedLang=window.localStorage.getItem("pc-lang");if(savedLang==="en"||savedLang==="fa")applyLang(savedLang)}catch(e){}
 render();
@@ -1174,7 +1159,6 @@ var D2R=Math.PI/180;
 var land=null;               /* array of rings; each ring = [[lon,lat],...] */
 var target=null,labelText="";
 var rotLon=-15,rotLat=16,tRotLon=null,tRotLat=null;
-var sRot=0,sTilt=0,sZoom=1; /* scroll-story offsets, fed by window.__storyGlobe */
 var zoom=1,auto=!reduced,speed=8,showCoords=true,showPaths=true,showHalo=true;
 var dragging=false,W=0,H=0,inView=true;
 var hubs=[[40.71,-74.0],[51.5,-0.12],[1.35,103.8],[35.68,139.69],[-33.87,151.21],[55.75,37.62]];
@@ -1188,17 +1172,16 @@ function size(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 function proj(lat,lon,R,cx,cy){
-  var lam=(lon+rotLon+sRot)*D2R,phi=lat*D2R;
+  var lam=(lon+rotLon)*D2R,phi=lat*D2R;
   var x0=Math.cos(phi)*Math.sin(lam),y0=Math.sin(phi),z0=Math.cos(phi)*Math.cos(lam);
-  var t=(rotLat+sTilt)*D2R,ct=Math.cos(t),st=Math.sin(t);
+  var t=rotLat*D2R,ct=Math.cos(t),st=Math.sin(t);
   var y1=y0*ct-z0*st,z1=y0*st+z0*ct;
   return [cx+x0*R,cy-y1*R,z1];
 }
 function normLon(l){while(l>180)l-=360;while(l<-180)l+=360;return l}
 function draw(now){
   if(!W)size();if(!W)return;
-  var sg=window.__storyGlobe;sRot=sg?sg.rot:0;sTilt=sg?sg.tilt:0;sZoom=sg?sg.zoom:1;
-  var cx=W/2,cy=H/2,R=Math.min(W,H)*0.365*zoom*sZoom;
+  var cx=W/2,cy=H/2,R=Math.min(W,H)*0.365*zoom;
   ctx.clearRect(0,0,W,H);
   /* halo */
   if(showHalo){
@@ -1273,7 +1256,7 @@ function draw(now){
     ctx.strokeStyle="rgba(185,242,77,0.16)";ctx.lineWidth=1;ctx.setLineDash([3,6]);
     ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();ctx.setLineDash([]);
     readout.style.display="block";
-    readout.textContent="LAT "+(rotLat+sTilt).toFixed(1)+" · LON "+normLon(-(rotLon+sRot)).toFixed(1);
+    readout.textContent="LAT "+rotLat.toFixed(1)+" · LON "+normLon(-rotLon).toFixed(1);
   }else readout.style.display="none";
 }
 var lastT=0;
@@ -1373,8 +1356,8 @@ window.addEventListener("resize",size);
 size();
 /* ---------- public API used by the checker ---------- */
 function flyTo(lat,lon){
-  tRotLon=rotLon+normLon(-lon-sRot-rotLon); /* land on target despite the scroll-story offset */
-  tRotLat=Math.max(-60,Math.min(60,lat-sTilt));
+  tRotLon=rotLon+normLon(-lon-rotLon);
+  tRotLat=Math.max(-60,Math.min(60,lat));
 }
 window.GlobeAPI={
   setTarget:function(lat,lon,label,fly){
