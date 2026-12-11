@@ -1359,13 +1359,16 @@ document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("t
    toggle, counter, side dots, prev/next) never moves during a transition.
    Forward: title slides up into its mask, body drops into its bottom
    mask, chips sink staggered, the giant PRIVACY letters drop out of the
-   clipped foreground box one by one, the ridges slide out sideways, the
-   camera arcs (550ms delay, 1700ms, ease-out cubic) and the incoming
-   state rises from one viewport below on the glide-then-exponential-
-   settle curve (55 keyframes, 1800ms). Reverse mirrors it: outgoing
-   elements run the mirrored curve down with reversed lags, the camera
-   arcs back (200ms delay), the incoming state replays its masked
-   entrance from an 800ms base. Unlock at 2300ms.
+   clipped foreground box one by one, the ridges drift out sideways, the
+   camera arcs (260ms delay, 2000ms, sine ease-in-out, scrubbed by
+   measured motion so every segment travels the same amount of scene)
+   and the incoming state rises from one viewport below on the
+   velocity-ramped glide-then-exponential-settle curve (55 keyframes,
+   1800ms). Reverse mirrors it: outgoing elements run the mirrored
+   curve down with reversed lags, the camera arcs back (180ms delay),
+   the incoming state replays its masked entrance. Every layer shares
+   the camera's velocity language. Unlock at 2300ms (longer only for
+   multi-segment camera cruises).
    Scroll: inside a state, content scrolls normally; the moment it is at
    its edge, ONE deliberate gesture — one wheel tick past a 36px
    threshold, or one swipe past 36px of overscroll, including a gesture
@@ -1381,7 +1384,19 @@ var transitionTimer=0,introTimer=0,introUnlockTimer=0;
 var bookEl=$("bookMain"),trackEl=$("bookTrack"),sceneEl=$("scene"),plateA=$("plateA"),plateB=$("plateB"),camCanvas=$("camCanvas"),starsEl=$("stars");
 var reducedMq=window.matchMedia("(prefers-reduced-motion: reduce)");
 var edgeShade=document.createElement("div");edgeShade.id="edgeShade";edgeShade.setAttribute("aria-hidden","true");trackEl.appendChild(edgeShade);
-var QOUT="cubic-bezier(.25,1,.5,1)",COUT="cubic-bezier(.33,1,.68,1)",CIN="cubic-bezier(.32,0,.67,0)";
+var COUT="cubic-bezier(.33,1,.68,1)"; /* small chrome/lean moves only */
+/* One velocity language for every layer of a state change. The camera
+   scrub runs on an exact sine ease-in-out in JS; EASE_IO is its WAAPI
+   twin (cubic-bezier(.37,0,.63,1) tracks easeInOutSine to within a
+   percent), so ridges, letters and content accelerate and settle on
+   the same curve as the background — one camera move through one
+   scene, nothing starting or stopping abruptly against it. EXIT_EASE
+   is the masked-exit variant: velocity starts at zero and is still
+   gentle where the mask swallows the element. The old curves started
+   at or ended at maximum velocity (ease-out cubic camera, quart-out
+   ridges, cubic-in ridge exit), which is what read as background
+   shake: layers racing, then stopping dead, at different moments. */
+var EASE_IO="cubic-bezier(.37,0,.63,1)",EXIT_EASE="cubic-bezier(.5,0,.75,.6)";
 var LETTER_DELAYS=[0,100,270,240,200,370,440]; /* letters land 1,2,5,4,3,6,7 */
 var animReg=new Map();
 function isRTL(){return document.documentElement.dir==="rtl"}
@@ -1470,9 +1485,33 @@ function camCacheReady(){return camReady&&camFrames.length>20}
    geometry, so resting, scrubbing and landing are all the same pixels
    and the settle moment changes nothing at all. (Endpoints used to swap
    back to the 1920px plate encodes at camera-end — a sharpness pop just
-   before unlock.) */
+   before unlock.)
+   Progress is MOTION progress, not frame progress. Measured frame by
+   frame, the clip itself accelerates roughly fourfold along the arc
+   (mean inter-frame change 1.6 in the first fifth, 6.5 in the last)
+   with a ±30% local velocity wobble on top, so scrubbing by frame
+   index made the first section change crawl and the last one race and
+   judder — the perceived background shake. CAM_MOTION is the clip's
+   cumulative measured motion per frame (inter-frame change, half raw
+   half smoothed, normalised); progress p maps through its inverse, so
+   equal progress always means equal apparent camera travel: the stops
+   land on frames ~0 / 45 / 69 / 88 / 104 / 120, every section change
+   traverses the same amount of scene, and within a segment the frame
+   advance continuously compensates the clip's own uneven speed. */
+var CAM_MOTION=[0.0000,0.0052,0.0087,0.0122,0.0156,0.0175,0.0196,0.0214,0.0232,0.0259,0.0281,0.0313,0.0337,0.0373,0.0402,0.0432,0.0473,0.0506,0.0550,0.0585,0.0621,0.0670,0.0707,0.0759,0.0799,0.0841,0.0896,0.0938,0.0996,0.1041,0.1088,0.1148,0.1195,0.1258,0.1311,0.1362,0.1428,0.1482,0.1552,0.1607,0.1681,0.1739,0.1798,0.1875,0.1933,0.2013,0.2075,0.2139,0.2220,0.2284,0.2370,0.2440,0.2510,0.2600,0.2669,0.2761,0.2834,0.2910,0.3005,0.3078,0.3176,0.3255,0.3334,0.3436,0.3519,0.3626,0.3714,0.3827,0.3917,0.4006,0.4118,0.4206,0.4319,0.4409,0.4502,0.4615,0.4704,0.4823,0.4923,0.5022,0.5146,0.5244,0.5364,0.5464,0.5563,0.5683,0.5779,0.5904,0.6003,0.6122,0.6222,0.6323,0.6446,0.6546,0.6680,0.6786,0.6894,0.7030,0.7143,0.7292,0.7420,0.7550,0.7707,0.7831,0.7984,0.8111,0.8238,0.8391,0.8512,0.8659,0.8780,0.8900,0.9045,0.9162,0.9303,0.9417,0.9556,0.9667,0.9773,0.9902,1.0000];
 function progressForPage(idx){return idx/(PAGES.length-1)}
-function frameForProgress(p){return camFrames.length?Math.round(p*(camFrames.length-1)):0}
+/* fractional frame index for motion progress p (inverse of CAM_MOTION,
+   scaled to however many frames the cache actually holds) */
+function frameFloatForProgress(p){
+  var n=camFrames.length;if(!n)return 0;
+  p=Math.max(0,Math.min(1,p));
+  var lo=0,hi=CAM_MOTION.length-1;
+  while(hi-lo>1){var mid=(lo+hi)>>1;if(CAM_MOTION[mid]<=p)lo=mid;else hi=mid}
+  var span=CAM_MOTION[hi]-CAM_MOTION[lo];
+  var pos=lo+(span>0?(p-CAM_MOTION[lo])/span:0);
+  return pos/(CAM_MOTION.length-1)*(n-1);
+}
+function frameForProgress(p){return camFrames.length?Math.round(frameFloatForProgress(p)):0}
 function showRestFrame(idx,fade){
   plateA.style.opacity="1";
   var p=progressForPage(idx);
@@ -1525,13 +1564,18 @@ function prewarmAround(idx){
   if(!camCacheReady())return;
   var target=frameForProgress(progressForPage(idx)),n=camFrames.length,want=[];
   camPlayhead=target;camP=progressForPage(idx);
-  /* the neighbouring STOPS decode first, then the segment frames outward
-     from here: the landing frame of the next scrub is then always in
-     hand long before the camera arrives, so nothing has to snap in
-     after unlock when a late decode finishes */
-  var seg=Math.round((n-1)/(PAGES.length-1));
-  want.push(target,target+seg,target-seg);
-  for(var k=1;k<=seg;k++){want.push(target+k);want.push(target-k)}
+  /* the neighbouring STOPS decode first, then both neighbouring
+     segments outward from here (segment frame spans now differ —
+     motion-equal stops — so walk the real stop frames, not a fixed
+     frame count): the landing frame of the next scrub is then always
+     in hand long before the camera arrives, so nothing has to snap in
+     after unlock when a late decode finishes, and every frame the
+     blend can ask for is already decoded before the gesture */
+  var fwdStop=idx<PAGES.length-1?frameForProgress(progressForPage(idx+1)):target;
+  var backStop=idx>0?frameForProgress(progressForPage(idx-1)):target;
+  want.push(target,fwdStop,backStop);
+  var span=Math.max(fwdStop-target,target-backStop);
+  for(var k=1;k<=span;k++){want.push(target+k);want.push(target-k)}
   camQueue=want.filter(function(i){return i>=0&&i<n&&!camBitmaps.has(i)&&!camDecoding.has(i)});
   pumpDecode();
 }
@@ -1577,6 +1621,17 @@ function parseMp4(buf){
     if(stts){var n=dv.getUint32(stts.start+stts.hdr+4),o=stts.start+stts.hdr+8;
       for(var e=0;e<n;e++){var cnt=dv.getUint32(o),delta=dv.getUint32(o+4);o+=8;
         for(var k=0;k<cnt;k++)durations.push(delta)}}
+    /* composition offsets (ctts): the clip has B-frames, so decode order
+       is NOT presentation order (0,4,2,1,3,...). Timestamping chunks by
+       decode order and sorting decoded frames by that timestamp rebuilt
+       the cache in zigzag order — the scrub literally jumped forward
+       and back between neighbouring frames. Presentation time =
+       decode time + ctts offset; chunks carry that, and sorting the
+       decoder output by it yields true frame order. */
+    var ctts=findBox(dv,stbl.start+stbl.hdr,stbl.end,"ctts"),compOffsets=[];
+    if(ctts){var cv=dv.getUint8(ctts.start+ctts.hdr),cn=dv.getUint32(ctts.start+ctts.hdr+4),co2=ctts.start+ctts.hdr+8;
+      for(var ce=0;ce<cn;ce++){var ccnt=dv.getUint32(co2),coff=cv===1?dv.getInt32(co2+4):dv.getUint32(co2+4);co2+=8;
+        for(var ck=0;ck<ccnt;ck++)compOffsets.push(coff)}}
     var stsz=findBox(dv,stbl.start+stbl.hdr,stbl.end,"stsz");
     var sampleSize=dv.getUint32(stsz.start+stsz.hdr+4),count=dv.getUint32(stsz.start+stsz.hdr+8),sizes=[];
     for(var si=0;si<count;si++)sizes.push(sampleSize||dv.getUint32(stsz.start+stsz.hdr+12+si*4));
@@ -1598,7 +1653,7 @@ function parseMp4(buf){
       for(var s2=0;s2<per&&idx<count;s2++){
         var dur=durations[idx]||Math.round(timescale/24);
         samples.push({offset:off2,size:sizes[idx],
-          timestamp:Math.round(ts/timescale*1e6),duration:Math.round(dur/timescale*1e6),
+          timestamp:Math.round((ts+(compOffsets[idx]||0))/timescale*1e6),duration:Math.round(dur/timescale*1e6),
           key:sync?sync.has(idx+1):true});
         off2+=sizes[idx];ts+=dur;idx++;
       }
@@ -1626,7 +1681,7 @@ function decodeWithWebCodecs(buf){
           if(outputs>=parsed.samples.length&&!settled){settled=true;
             frames.sort(function(a,b){return a.t-b.t});
             try{decoder.close()}catch(e){}
-            resolve(frames.map(function(f){return f.blob}))}
+            resolve(frames)}
         });
       },
       error:function(e){if(!settled){settled=true;reject(e)}}
@@ -1646,7 +1701,7 @@ function decodeWithWebCodecs(buf){
       else decoder.flush().catch(function(e){if(!settled){settled=true;reject(e)}});
     })();
     setTimeout(function(){if(!settled){settled=true;
-      if(frames.length>20){frames.sort(function(a,b){return a.t-b.t});resolve(frames.map(function(f){return f.blob}))}
+      if(frames.length>20){frames.sort(function(a,b){return a.t-b.t});resolve(frames)}
       else reject(new Error("decode timeout"))}},20000);
   });
 }
@@ -1663,7 +1718,7 @@ function grabWithVideo(){
       if(done)return;done=true;
       try{video.pause()}catch(e){}
       video.remove();
-      if(ok&&frames.length>20){frames.sort(function(a,b){return a.t-b.t});resolve(frames.map(function(f){return f.blob}))}
+      if(ok&&frames.length>20){frames.sort(function(a,b){return a.t-b.t});resolve(frames)}
       else reject(new Error("video grab failed"));
     }
     function grab(now,meta){
@@ -1687,18 +1742,54 @@ function loadCameraCache(){
     if(!r.ok)throw new Error("http "+r.status);
     return r.arrayBuffer();
   }).then(decodeWithWebCodecs).catch(function(){return grabWithVideo()})
-  .then(function(blobs){
-    if(blobs&&blobs.length>20){
-      camFrames=blobs;camReady=true;
-      camP=progressForPage(pageIdx);camDir=1;
-      if(!pageLock&&!document.body.classList.contains("intro")){
-        /* crossfade the plate blend to the exact frame — never snap it,
-           even (especially) while the reader is sitting still. If the
-           cache lands mid-transition or mid-intro, finishScene performs
-           the same crossfaded handover at settle. */
-        showRestFrame(pageIdx,true);
-        prewarmAround(pageIdx);
+  .then(function(timed){
+    if(timed&&timed.length>20){
+      /* Normalise to 121 uniform time slots. Neither decoder guarantees
+         a complete, evenly spaced set: WebCodecs can drop an encode,
+         and the video-grab fallback misses frames whenever playback
+         stutters (measured 109-111 of 121 in a software renderer).
+         Indexing those raw arrays as if uniform shifted every stop
+         past its intended scene position and made scrub velocity
+         lurch wherever a frame was missing. Each slot now takes the
+         frame nearest its true time — or, where the nearest frame is
+         more than half a frame-interval away (a genuinely missing
+         frame), a crossfade of its two neighbours at the slot's true
+         time, so motion never holds on a duplicate then jumps. Stops
+         land where designed; a missing frame costs nothing. */
+      timed.sort(function(a,b){return a.t-b.t});
+      var t0=timed[0].t,t1=timed[timed.length-1].t,interval=(t1-t0)/120,jobs=[],j=0;
+      for(var slot=0;slot<121;slot++){
+        var want=t0+(t1-t0)*slot/120;
+        while(j<timed.length-1&&timed[j+1].t<=want)j++;
+        var a=timed[j],b=timed[Math.min(j+1,timed.length-1)];
+        var nearest=Math.abs(a.t-want)<=Math.abs(b.t-want)?a:b;
+        if(Math.abs(nearest.t-want)<=interval*0.55||a===b){
+          jobs.push(Promise.resolve(nearest.blob));
+        }else{
+          (function(a2,b2,alpha){
+            jobs.push(Promise.all([createImageBitmap(a2.blob),createImageBitmap(b2.blob)]).then(function(bmps){
+              var c=document.createElement("canvas");c.width=1024;c.height=576;
+              var cx=c.getContext("2d");
+              cx.drawImage(bmps[0],0,0,1024,576);
+              cx.globalAlpha=alpha;cx.drawImage(bmps[1],0,0,1024,576);cx.globalAlpha=1;
+              bmps.forEach(function(bm){try{bm.close()}catch(e){}});
+              return frameToBlob(c);
+            }).catch(function(){return a2.blob}));
+          })(a,b,(want-a.t)/Math.max(1e-9,b.t-a.t));
+        }
       }
+      Promise.all(jobs).then(function(slots){
+        camFrames=slots;camReady=true;
+        camP=progressForPage(pageIdx);camDir=1;
+        if(!pageLock&&!document.body.classList.contains("intro")){
+          /* crossfade the plate blend to the exact frame — never snap it,
+             even (especially) while the reader is sitting still. If the
+             cache lands mid-transition or mid-intro, finishScene performs
+             the same crossfaded handover at settle. */
+          showRestFrame(pageIdx,true);
+          prewarmAround(pageIdx);
+        }
+      });
     }
   }).catch(function(){/* plate blend fallback stays available */});
 }
@@ -1726,7 +1817,7 @@ function decodeFrame(idx){
   });
 }
 function pumpDecode(){
-  var limit=pageLock?6:3;
+  var limit=pageLock?6:4;
   while(camInFlight<limit&&camQueue.length){
     var idx=camQueue.shift();
     if(!camBitmaps.has(idx)&&!camDecoding.has(idx))decodeFrame(idx);
@@ -1742,19 +1833,34 @@ function ensureWindow(target,dir){
     return idx>=0&&idx<camFrames.length&&!camBitmaps.has(idx)&&!camDecoding.has(idx);
   });
   pumpDecode();
-  if(camBitmaps.size>48){
-    var n=camFrames.length;
+  if(camBitmaps.size>56){
+    /* evict farthest-first down to the cap, but never a stop frame
+       (the landing blend of the next scrub, either direction) and
+       never the frames just ahead of the playhead — closing a frame
+       the blend is about to need is what turned a smooth scrub into
+       hold-then-jump while it re-decoded */
+    var n=camFrames.length,stops={};
+    for(var s=0;s<PAGES.length;s++){var sf=frameForProgress(progressForPage(s));stops[sf-1]=1;stops[sf]=1;stops[sf+1]=1}
+    var cand=[];
     camBitmaps.forEach(function(bmp,idx){
-      var pinned=idx<4||idx>n-5;
-      if(!pinned&&Math.abs(idx-camPlayhead)>36){try{bmp.close()}catch(e){}camBitmaps.delete(idx)}
+      var ahead=(idx-target)*dir;
+      if(idx<3||idx>n-4||stops[idx])return;
+      if(ahead>-5&&ahead<=camLook+4)return;
+      cand.push(idx);
     });
+    cand.sort(function(a,b){return Math.abs(b-target)-Math.abs(a-target)});
+    for(var c=0;c<cand.length&&camBitmaps.size>48;c++){
+      var bmp2=camBitmaps.get(cand[c]);
+      if(bmp2){try{bmp2.close()}catch(e){}camBitmaps.delete(cand[c])}
+    }
   }
 }
+var camCtx=null;
 function drawCam(p,dir){
   if(!camFrames.length)return false;
   camP=p;camDir=dir;
-  var n=camFrames.length,f=Math.max(0,Math.min(1,p))*(n-1);
-  var i=Math.min(n-2,Math.floor(f)),frac=f-i;
+  var n=camFrames.length,f=frameFloatForProgress(p);
+  var i=Math.min(n-2,Math.max(0,Math.floor(f))),frac=f-i;
   var target=Math.round(f);
   camPlayhead=target;
   ensureWindow(target,dir);
@@ -1763,27 +1869,38 @@ function drawCam(p,dir){
      here, and a redundant full-canvas redraw in the unlock frame is a
      repaint the reader can see as a shimmer. */
   if(camDrawnExact&&Math.abs(f-camDrawnF)<0.0001)return true;
-  var ctx=camCanvas.getContext("2d");if(!ctx)return false;
-  if(camBitmaps.has(i)){
+  if(!camCtx)camCtx=camCanvas.getContext("2d");
+  var ctx=camCtx;if(!ctx)return false;
+  /* Continuous motion at display rate: ALWAYS blend the two frames
+     bracketing the fractional playhead with alpha = fractional part,
+     so the scene moves a small, even amount on every rAF instead of
+     stepping at the clip's 24fps (a segment is only ~16-45 frames).
+     If an exact neighbour is still decoding, blend the nearest decoded
+     frames on either side by position between them — the crossfade
+     widens, the motion never holds then jumps. Only when nothing on
+     one side exists yet does it hold the nearest frame behind. */
+  var lo=-1,hi=-1;
+  for(var a=i;a>=0&&a>=i-10;a--){if(camBitmaps.has(a)){lo=a;break}}
+  for(var b=i+1;b<n&&b<=i+11;b++){if(camBitmaps.has(b)){hi=b;break}}
+  if(lo>=0&&hi>=0){
     ctx.globalAlpha=1;
-    ctx.drawImage(camBitmaps.get(i),0,0,CAM_W,CAM_H);
-    var exact=frac<=0.01;
-    if(frac>0.01&&camBitmaps.has(i+1)){
-      ctx.globalAlpha=frac;
-      ctx.drawImage(camBitmaps.get(i+1),0,0,CAM_W,CAM_H);
+    ctx.drawImage(camBitmaps.get(lo),0,0,CAM_W,CAM_H);
+    var alpha=(f-lo)/(hi-lo);
+    if(alpha>0.003){
+      ctx.globalAlpha=Math.min(1,alpha);
+      ctx.drawImage(camBitmaps.get(hi),0,0,CAM_W,CAM_H);
       ctx.globalAlpha=1;
-      exact=true;
     }
-    camDrawnF=f;camDrawnExact=exact;
+    camDrawnF=f;camDrawnExact=(lo===i&&hi===i+1);
     return camBitmaps.has(target);
   }
-  /* exact frame not decoded yet: hold the nearest frame behind the
-     playhead (never ahead), so motion stays monotonic while it catches up */
-  var step=dir>=0?-1:1;
-  for(var idx=target;idx>=0&&idx<n&&Math.abs(idx-target)<=24;idx+=step){
-    if(camBitmaps.has(idx)){ctx.globalAlpha=1;ctx.drawImage(camBitmaps.get(idx),0,0,CAM_W,CAM_H);break}
+  var only=lo>=0?lo:hi;
+  if(only>=0){
+    ctx.globalAlpha=1;
+    ctx.drawImage(camBitmaps.get(only),0,0,CAM_W,CAM_H);
+    camDrawnF=f;camDrawnExact=false;
+    return false;
   }
-  camDrawnF=f;camDrawnExact=false;
   return false;
 }
 /* Fallback ONLY when the frame cache is genuinely unavailable: the plates
@@ -1795,28 +1912,40 @@ function crossfadePlates(from,to,fwd,delay,dur){
   sceneEl.classList.remove("cam-on");
   plateA.style.opacity="1";
   plateB.style.opacity=String(p0);
-  animateEl(plateB,[{opacity:p0},{opacity:p1}],{delay:delay,duration:dur,easing:COUT});
+  animateEl(plateB,[{opacity:p0},{opacity:p1}],{delay:delay,duration:dur,easing:EASE_IO});
   /* the lean returns to identity by the end: landing on a transformed
      pose meant the settle cleanup snapped the plate back at unlock */
   animateEl(plateA,[{transform:"translate3d(0,0,0) scale(1)",offset:0},
-                    {transform:"translate3d("+(fwd?-0.6:0.6)+"%,0,0) scale(1.02)",offset:0.55},
+                    {transform:"translate3d("+(fwd?-0.35:0.35)+"%,0,0) scale(1.012)",offset:0.55},
                     {transform:"translate3d(0,0,0) scale(1)",offset:1}],
-            {delay:delay,duration:dur,easing:COUT});
+            {delay:delay,duration:dur,easing:EASE_IO});
+}
+/* Camera timing for a state change, shared with flipTo so the input
+   lock always outlasts the scrub: the camera starts almost with the
+   gesture (260ms forward / 180ms reverse — no dead wait, then a lurch)
+   and cruises for 2000ms per segment on a sine ease-in-out, velocity
+   zero at both stops and peaking at only ~1.57x mean mid-arc. The old
+   profile waited 550ms then launched at maximum velocity (ease-out
+   cubic) and crawled into the stop: a jump, a race and a stall in
+   every segment. Multi-segment jumps stretch duration so apparent
+   speed stays in the same register instead of multiplying. */
+function cameraTiming(from,to,fwd){
+  var segments=Math.max(1,Math.abs(to-from));
+  return {delay:fwd?260:180,dur:2000+420*(segments-1)};
 }
 /* Camera for a state change: scrub the arc from the current stop's
-   progress to the next stop's (550ms delay forward / 200ms reverse,
-   1700ms, ease-out cubic) on EVERY change, forward and reverse, one
-   segment or several. The canvas appears only once the exact start
-   frame is drawn — identical to what is beneath, so the swap is
-   invisible, with no fade and no morph — and it stays up afterwards
-   holding the target stop's exact frame. */
+   motion progress to the next stop's on EVERY change, forward and
+   reverse, one segment or several. The canvas appears only once the
+   exact start frame is drawn — identical to what is beneath, so the
+   swap is invisible, with no fade and no morph — and it stays up
+   afterwards holding the target stop's exact frame. */
 function cameraForTransition(from,to,fwd){
-  var delay=fwd?550:200,dur=1700;
+  var timing=cameraTiming(from,to,fwd),delay=timing.delay,dur=timing.dur;
   if(reducedMq.matches){setSceneForPage(to);return}
   if(!camCacheReady()){crossfadePlates(from,to,fwd,delay,dur);return}
   var token=++camToken;
   var p0=progressForPage(from),p1=progressForPage(to),dir=p1>p0?1:-1;
-  var segFrames=Math.max(1,Math.round(Math.abs(p1-p0)*(camFrames.length-1)));
+  var segFrames=Math.max(1,Math.round(Math.abs(frameFloatForProgress(p1)-frameFloatForProgress(p0))));
   camLook=Math.max(14,Math.min(40,Math.round(segFrames*0.4)+10));
   cancelEl(plateA);cancelEl(plateB);cancelEl(camCanvas);
   clearEl(plateA);clearEl(plateB);clearEl(camCanvas);
@@ -1844,7 +1973,7 @@ function cameraForTransition(from,to,fwd){
       }
     }
     var x=Math.min(1,Math.max(0,(now-start)/dur));
-    var e=1-Math.pow(1-x,3);
+    var e=0.5-0.5*Math.cos(Math.PI*x); /* sine ease-in-out: calm start, cruise, calm arrival */
     drawCam(p0+(p1-p0)*e,dir);
     if(x<1){requestAnimationFrame(tick);return}
     showRestFrame(to); /* land exactly on the target stop's frame */
@@ -1903,13 +2032,21 @@ function settleRidges(page){
 /* glide-then-settle: f(t)=1-1.506t to 0.47s, then 0.293*e^(-(t-.47)/.232),
    renormalised so f(1.8) is exactly 0: the raw curve still holds ~0.001
    of a viewport (~0.8px) at the last keyframe, and forcing that to 0 was
-   a sub-pixel snap in the settle frame */
+   a sub-pixel snap in the settle frame. The raw curve also STARTS at
+   full glide velocity (1.506 viewports/s from a standstill) while the
+   camera now eases in from rest — content lurching against a calm
+   background. So the curve is read through a velocity-ramp time warp
+   s(t) with s'(0)=0 rising to ~1 over ~0.35s, renormalised to the same
+   1.8s span: same glide, same exponential settle, but it gathers speed
+   like everything else in the scene instead of jumping to it. */
 function glideFrames(reverse,pose){
   var frames=[],H=window.innerHeight;
   var fEnd=0.293*Math.exp(-(1.8-0.47)/0.232);
+  var warpA=0.16,warpScale=1.8/(1.8-warpA*(1-Math.exp(-1.8/warpA)));
   for(var k=0;k<=54;k++){
     var t=k/54*1.8;
-    var raw=(t<0.47?1-1.506*t:0.293*Math.exp(-(t-0.47)/0.232));
+    var s=(t-warpA*(1-Math.exp(-t/warpA)))*warpScale;
+    var raw=(s<0.47?1-1.506*s:0.293*Math.exp(-(s-0.47)/0.232));
     var f=Math.max(0,(raw-fEnd)/(1-fEnd));
     var off=(reverse?1-f:f)*H;
     var op=reverse?(pose.opacity+(1-pose.opacity)*(k/54)):1;
@@ -1917,19 +2054,45 @@ function glideFrames(reverse,pose){
   }
   return frames;
 }
+/* Ridges are foreground parallax, not projectiles. They used to cross
+   51% of the scene width in ~0.5s on an accelerating curve (peak speed
+   ~6x the camera's, ending at maximum velocity), then race back in on
+   a quart-out that starts at maximum velocity — against a background
+   easing the other way, that contrast is exactly what reads as shake.
+   Now they travel less (38-40%), over most of the transition, on the
+   camera's own sine curve, dissolving over the last stretch instead
+   of needing to fully clear the frame: peak speed ~0.32 scene-widths/s,
+   a calm foreground drift consistent with the scene depth, velocity
+   zero at both ends, finished before unlock. */
+function ridgeExit(el,sign){
+  if(!el)return;
+  var pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
+  animateEl(el,[{transform:tf(pose.x,pose.y)},{transform:"translateX("+(sign*40)+"%)"}],
+            {delay:60,duration:1950,easing:EASE_IO});
+  animateEl(el,[{opacity:pose.opacity},{opacity:0}],
+            {delay:1320,duration:680,easing:EASE_IO});
+}
+function ridgeEnter(el,sign,delay,dur,fromPct){
+  if(!el)return;
+  settleEl(el);el.classList.add("choreo");
+  animateEl(el,[{transform:"translateX("+(sign*(fromPct||38))+"%)"},{transform:"translateX(0)"}],
+            {delay:delay,duration:dur,easing:EASE_IO});
+  animateEl(el,[{opacity:0},{opacity:1}],
+            {delay:delay,duration:700,easing:EASE_IO});
+}
 /* ---------- forward: masked exit, glide-settle entrance ---------- */
 function exitForward(items,page){
   var side=isRTL()?-1:1;
   items.forEach(function(it){
     var el=it.el,pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
-    var h=el.offsetHeight||0,tx=0,ty=36,op=0,delay=Math.min(it.order*20,240),dur=260,ease=CIN;
-    if(it.kind==="title"){ty=-h*1.12;op=1;delay=0;dur=280}
-    else if(it.kind==="kicker"){ty=-h*1.12;op=1;delay=0;dur=280}
-    else if(it.kind==="body"){ty=h*1.12;op=1;delay=50;dur=250}
-    else if(it.kind==="chip"){ty=h*1.12;op=1;delay=(it.chipIndex%4)*20;dur=260}
-    else if(el.classList.contains("ipcard")){ty=48;op=0;delay=Math.max(delay,320);dur=320}
-    else if(it.kind==="globe"){ty=0;op=0;delay=0;dur=460;ease=COUT}
-    else if(it.kind==="decor"){tx=side*140;ty=0;op=0;delay=20;dur=560}
+    var h=el.offsetHeight||0,tx=0,ty=36,op=0,delay=Math.min(it.order*24,260),dur=380,ease=EXIT_EASE;
+    if(it.kind==="title"){ty=-h*1.12;op=1;delay=0;dur=420}
+    else if(it.kind==="kicker"){ty=-h*1.12;op=1;delay=0;dur=420}
+    else if(it.kind==="body"){ty=h*1.12;op=1;delay=40;dur=400}
+    else if(it.kind==="chip"){ty=h*1.12;op=1;delay=(it.chipIndex%4)*28;dur=400}
+    else if(el.classList.contains("ipcard")){ty=48;op=0;delay=Math.max(delay,260);dur=520;ease=EASE_IO}
+    else if(it.kind==="globe"){ty=0;op=0;delay=0;dur=700;ease=EASE_IO}
+    else if(it.kind==="decor"){tx=side*90;ty=0;op=0;delay=20;dur=950;ease=EASE_IO}
     animateEl(el,[{transform:tf(pose.x,pose.y,pose.sx,pose.sy),opacity:pose.opacity},
                   {transform:tf(tx,ty),opacity:op}],{delay:delay,duration:dur,easing:ease});
   });
@@ -1940,20 +2103,16 @@ function exitForward(items,page){
     cancelEl(el);clearEl(el);el.classList.add("choreo");
     animateEl(el,[{transform:tf(pose.x,pose.y,pose.sx,pose.sy),opacity:pose.opacity},
                   {transform:tf(0,drop),opacity:1}],
-              {delay:i*65,duration:450,easing:CIN});
+              {delay:i*55,duration:820,easing:EXIT_EASE});
   });
-  if(rg.l){var pl=poseOf(rg.l);cancelEl(rg.l);clearEl(rg.l);
-    animateEl(rg.l,[{transform:tf(pl.x,pl.y),opacity:1},{transform:"translateX(-51%)",opacity:1}],
-              {delay:20,duration:560,easing:CIN})}
-  if(rg.r){var pr=poseOf(rg.r);cancelEl(rg.r);clearEl(rg.r);
-    animateEl(rg.r,[{transform:tf(pr.x,pr.y),opacity:1},{transform:"translateX(51%)",opacity:1}],
-              {delay:150,duration:450,easing:CIN})}
+  ridgeExit(rg.l,-1);
+  ridgeExit(rg.r,1);
 }
 function entranceForward(items,page){
   items.forEach(function(it){
     var el=it.el;settleEl(el);el.classList.add("choreo");
     if(it.kind==="globe"){
-      animateEl(el,[{opacity:0},{opacity:1}],{delay:180+it.lagIn,duration:1150,easing:COUT});
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:180+it.lagIn,duration:1150,easing:EASE_IO});
     }else{
       animateEl(el,glideFrames(false,{x:0,y:0,sx:1,sy:1,opacity:1}),
                 {delay:180+it.lagIn,duration:1800,easing:"linear"});
@@ -1962,18 +2121,18 @@ function entranceForward(items,page){
   lettersOf(page).forEach(function(el,i){
     settleEl(el);el.classList.add("choreo");
     animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
-              {delay:680+LETTER_DELAYS[i]*0.5,duration:450,easing:COUT});
+              {delay:680+LETTER_DELAYS[i]*0.5,duration:620,easing:EASE_IO});
   });
   var rg=ridgesOf(page);
-  if(rg.r){settleEl(rg.r);animateEl(rg.r,[{transform:"translateX(45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:180,duration:1400,easing:QOUT})}
-  if(rg.l){settleEl(rg.l);animateEl(rg.l,[{transform:"translateX(-45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:220,duration:1400,easing:QOUT})}
+  ridgeEnter(rg.r,1,150,1900);
+  ridgeEnter(rg.l,-1,190,1900);
 }
 /* ---------- reverse: mirrored exit, masked entrance replay ---------- */
 function exitReverse(items,page){
   items.forEach(function(it){
     var el=it.el,pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
     if(it.kind==="globe"){
-      animateEl(el,[{opacity:pose.opacity},{opacity:0}],{delay:0,duration:650,easing:COUT});
+      animateEl(el,[{opacity:pose.opacity},{opacity:0}],{delay:0,duration:800,easing:EASE_IO});
     }else{
       animateEl(el,glideFrames(true,pose),{delay:it.lagRev,duration:1800,easing:"linear"});
     }
@@ -1988,35 +2147,34 @@ function entranceReverse(items,page){
   items.forEach(function(it){
     var el=it.el;settleEl(el);el.classList.add("choreo");
     if(it.kind==="kicker")
-      animateEl(el,[{transform:"translateY(-112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:800,duration:340,easing:COUT});
+      animateEl(el,[{transform:"translateY(-112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:780,duration:480,easing:EASE_IO});
     else if(it.kind==="title")
-      animateEl(el,[{transform:"translateY(-104%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:995,duration:700,easing:COUT});
+      animateEl(el,[{transform:"translateY(-104%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:960,duration:860,easing:EASE_IO});
     else if(it.kind==="body")
-      animateEl(el,[{transform:"translateY(112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:1025,duration:650,easing:COUT});
+      animateEl(el,[{transform:"translateY(112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:990,duration:800,easing:EASE_IO});
     else if(it.kind==="chip")
-      animateEl(el,[{transform:"translateY(112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:900+it.chipIndex*55,duration:380,easing:COUT});
+      animateEl(el,[{transform:"translateY(112%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:880+it.chipIndex*55,duration:540,easing:EASE_IO});
     else if(el.classList.contains("ipcard"))
-      animateEl(el,[{transform:"translateY(104%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:1025,duration:650,easing:COUT});
+      animateEl(el,[{transform:"translateY(104%)",opacity:1},{transform:"translateY(0)",opacity:1}],{delay:990,duration:800,easing:EASE_IO});
     else if(it.kind==="globe")
-      animateEl(el,[{opacity:0},{opacity:1}],{delay:900,duration:750,easing:COUT});
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:880,duration:850,easing:EASE_IO});
     else if(it.kind==="decor")
-      animateEl(el,[{transform:tf(side*140,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:900,duration:650,easing:COUT});
+      animateEl(el,[{transform:tf(side*90,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:880,duration:850,easing:EASE_IO});
     else
       animateEl(el,[{transform:"translateY(30px)",opacity:0},{transform:"translateY(0)",opacity:1}],
-                {delay:900+Math.min(it.order*45,270),duration:520,easing:COUT});
+                {delay:880+Math.min(it.order*45,270),duration:680,easing:EASE_IO});
   });
   lettersOf(page).forEach(function(el,i){
     settleEl(el);el.classList.add("choreo");
     animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
-              {delay:950+LETTER_DELAYS[i]*0.55,duration:450,easing:COUT});
+              {delay:950+LETTER_DELAYS[i]*0.55,duration:620,easing:EASE_IO});
   });
   var rg=ridgesOf(page);
-  /* 1400ms, not the intro's 1700: at 800+1700 the ridges were still
-     ~2px out when the 2300ms unlock settled them — a visible snap of
-     the foreground silhouettes right after the section landed. Every
-     reverse animation now finishes before unlock. */
-  if(rg.r){settleEl(rg.r);animateEl(rg.r,[{transform:"translateX(45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:800,duration:1400,easing:QOUT})}
-  if(rg.l){settleEl(rg.l);animateEl(rg.l,[{transform:"translateX(-45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:840,duration:1400,easing:QOUT})}
+  /* ridges gather with the camera from 480ms and land at 2270ms,
+     inside the 2300ms lock — every reverse animation finishes on its
+     rest pose before unlock, so settle changes nothing visible */
+  ridgeEnter(rg.r,1,480,1750);
+  ridgeEnter(rg.l,-1,520,1750);
 }
 /* ---------- intro choreography ---------- */
 function chromeEls(){
@@ -2054,36 +2212,36 @@ function introChoreo(page){
   itemsFor(page).forEach(function(it){
     var el=it.el;settleEl(el);el.classList.add("choreo");
     if(it.kind==="kicker")
-      animateEl(el,[{transform:"translateY(-112%)"},{transform:"translateY(0)"}],{delay:300,duration:350,easing:COUT});
+      animateEl(el,[{transform:"translateY(-112%)"},{transform:"translateY(0)"}],{delay:300,duration:460,easing:EASE_IO});
     else if(it.kind==="title")
-      animateEl(el,[{transform:"translateY(-104%)"},{transform:"translateY(0)"}],{delay:390,duration:950,easing:COUT});
+      animateEl(el,[{transform:"translateY(-104%)"},{transform:"translateY(0)"}],{delay:390,duration:950,easing:EASE_IO});
     else if(it.kind==="body")
-      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:COUT});
+      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:EASE_IO});
     else if(it.kind==="chip"){
       var chipDelays=[730,870,970,1000,1030,1060,1090,1120];
       animateEl(el,[{transform:"translateY(112%)",opacity:1},{transform:"translateY(0)",opacity:1}],
-                {delay:chipDelays[Math.min(it.chipIndex,chipDelays.length-1)],duration:220,easing:COUT});
+                {delay:chipDelays[Math.min(it.chipIndex,chipDelays.length-1)],duration:420,easing:EASE_IO});
     }
     else if(el.classList.contains("ipcard"))
-      animateEl(el,[{transform:"translateY(104%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:COUT});
+      animateEl(el,[{transform:"translateY(104%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:EASE_IO});
     else if(it.kind==="globe")
-      animateEl(el,[{opacity:0},{opacity:1}],{delay:570,duration:850,easing:COUT});
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:570,duration:850,easing:EASE_IO});
     else if(it.kind==="decor")
-      animateEl(el,[{transform:tf(side*90,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:700,duration:700,easing:COUT});
+      animateEl(el,[{transform:tf(side*90,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:700,duration:700,easing:EASE_IO});
     else if(it.kind==="card")
       animateEl(el,[{transform:"translateY(28px)",opacity:0},{transform:"translateY(0)",opacity:1}],
-                {delay:570+Math.min(it.cardIndex*90,270),duration:560,easing:COUT});
+                {delay:570+Math.min(it.cardIndex*90,270),duration:680,easing:EASE_IO});
     else
-      animateEl(el,[{transform:"translateY(22px)",opacity:0},{transform:"translateY(0)",opacity:1}],{delay:570,duration:500,easing:COUT});
+      animateEl(el,[{transform:"translateY(22px)",opacity:0},{transform:"translateY(0)",opacity:1}],{delay:570,duration:620,easing:EASE_IO});
   });
   lettersOf(page).forEach(function(el,i){
     settleEl(el);el.classList.add("choreo");
     animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
-              {delay:630+LETTER_DELAYS[i],duration:450,easing:COUT});
+              {delay:630+LETTER_DELAYS[i],duration:620,easing:EASE_IO});
   });
   var rg=ridgesOf(page);
-  if(rg.r){settleEl(rg.r);animateEl(rg.r,[{transform:"translateX(45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:0,duration:1700,easing:QOUT})}
-  if(rg.l){settleEl(rg.l);animateEl(rg.l,[{transform:"translateX(-45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:40,duration:1700,easing:QOUT})}
+  ridgeEnter(rg.r,1,0,1800,45);
+  ridgeEnter(rg.l,-1,40,1800,45);
 }
 function cleanupIntro(page){
   settleChrome();
@@ -2110,7 +2268,7 @@ function startIntro(){
     if(!el)return;cancelEl(el);clearEl(el);
     animateEl(el,[{transform:tf(0,0,1.3,1.3),opacity:1},
                   {transform:tf(0,0,1,1),opacity:1}],
-              {delay:0,duration:1350,easing:QOUT});
+              {delay:0,duration:1650,easing:EASE_IO});
   });
   if(plateB.decode)plateB.decode().catch(function(){}); /* decoded before the first arc needs it */
   chromeIntro();
@@ -2122,7 +2280,7 @@ function startIntro(){
   introTimer=setTimeout(function(){
     if(token!==introToken)return;
     cleanupIntro(page);
-  },1780);
+  },1880);
 }
 function scheduleIntro(){
   if(reducedMq.matches){startIntro();return}
@@ -2168,7 +2326,7 @@ function drainPending(){
 function endTransition(fromPage,toPage,fromItems,toItems,innerId){
   /* Unlock must change nothing the reader can see. Every animation has
      already finished on its rest pose before this runs (forward glide
-     2280ms, camera 2250/1900ms, reverse ridges 2240ms — all inside the
+     2280ms, camera 2260/2180ms, reverse ridges 2270ms — all inside the
      2300ms lock), so: swap the page classes first, settle the leaving
      page while it is display:none, settle the landed page WITHOUT
      dropping its layer promotion, and leave the scene exactly as the
@@ -2208,7 +2366,7 @@ function flipTo(to,innerId){
     drainPending();
     return;
   }
-  pageLock=true; /* input locked only while the transition runs (2300ms) */
+  pageLock=true; /* input locked only while the transition runs */
   document.body.classList.add("turning");
   fromPage.classList.remove("active","entering");fromPage.classList.add("leaving");
   toPage.classList.remove("active","leaving");toPage.classList.add("entering");
@@ -2227,10 +2385,15 @@ function flipTo(to,innerId){
   }
   cameraForTransition(from,to,fwd);
   var token=transitionToken;
+  /* lock outlasts every layer: content/ridges land by ~2280ms on a
+     single segment; a multi-segment camera cruise runs longer and
+     the lock stretches with it so unlock never cuts the scrub */
+  var timing=cameraTiming(from,to,fwd);
+  var lockMs=Math.max(2300,timing.delay+timing.dur+60);
   transitionTimer=setTimeout(function(){
     if(token!==transitionToken)return;
     endTransition(fromPage,toPage,fromItems,toItems,innerId);
-  },2300);
+  },lockMs);
 }
 function goToPage(i,innerId){
   i=Math.max(0,Math.min(PAGES.length-1,i));
