@@ -3,7 +3,7 @@
    opens offline. Live lookups (IP, DNS, geolocation APIs, fonts, globe
    borders) are cross-origin and always go to the network — a privacy
    report is never served stale. */
-var CACHE = "privacy-check-v2";
+var CACHE = "privacy-check-v3";
 var CORE = [
   "privacy-check.html",
   "manifest.webmanifest",
