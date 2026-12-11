@@ -47,25 +47,32 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
    i/5, and every state change scrubs the pre-rendered camera video from
    the current state's progress to the next state's — forward arcs through
    the scene, reverse arcs back. Plate A is the video's first frame
-   (Overview), plate B its last frame (Guide); intermediate states rest on
-   the exact decoded video frame for their progress. All three layers
-   share identical geometry (size, object-fit, object-position,
-   transform-origin) and no layer is ever pose-transformed, so
-   plate -> canvas -> plate handoffs are pixel-identical: no jump, no
-   morph, no shake. The stage height is locked to the large viewport
-   height (100lvh) so the mobile URL bar showing/hiding can never resize
-   or re-crop the background mid-transition. will-change is applied only
-   while a transition or the intro is actually running. */
+   (Overview), plate B its last frame (Guide). Once the frame cache is
+   alive the canvas is the ONE resting background layer for every stop,
+   endpoints included: it lands on the exact stop frame and simply stays
+   there, so the end state is pixel-identical to the final scrub frame —
+   there is no canvas -> plate swap at settle (the plates are a different
+   encode at a different resolution, and swapping to them popped). The
+   plates only cover the pre-cache moment and the no-cache fallback, and
+   the one plate -> canvas handover crossfades. All layers share
+   identical geometry (size, object-fit, object-position,
+   transform-origin) and no layer is ever pose-transformed. The stage
+   height is locked to the large viewport height (100lvh) so the mobile
+   URL bar showing/hiding can never resize or re-crop the background
+   mid-transition. The scene layers stay compositor-promoted at all
+   times: toggling will-change off at unlock demoted the full-screen
+   layer and re-rastered it a fraction of a pixel off — the settle
+   shimmer. Promotion never toggles, so nothing re-rasters at unlock. */
 #scene{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;background:#04060d}
-#scene .plate,#camCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform-origin:50% 50%}
-body.turning #scene .plate,body.turning #camCanvas,body.intro #scene .plate,body.intro #camCanvas,body.intro #stars{will-change:transform,opacity}
+#scene .plate,#camCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform-origin:50% 50%;will-change:transform,opacity}
 #plateB{opacity:0}
 #camCanvas{opacity:0}
 #scene.cam-on #camCanvas{opacity:1}
+#scene.cam-fade #camCanvas{transition:opacity .45s ease}
 #sceneShade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(180deg,rgba(4,6,13,.72) 0%,rgba(4,6,13,.38) 24%,rgba(4,6,13,.30) 46%,rgba(4,6,13,.52) 74%,rgba(4,6,13,.86) 100%),
   radial-gradient(120% 90% at 50% 42%,transparent 42%,rgba(2,4,9,.55) 100%)}
-#stars{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;transform-origin:50% 50%;opacity:.55}
+#stars{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;transform-origin:50% 50%;opacity:.55;will-change:transform,opacity}
 /* pre-intro: scene zoomed in, chrome and state content held off-stage */
 html.pre #plateA,html.pre #stars{transform:scale(1.3)}
 html.pre .ridge-l{transform:translateX(-45%)}
@@ -209,7 +216,7 @@ p.lede{color:var(--muted);margin:0 0 18px;font-size:15.5px;max-width:72ch;line-h
 .fg{position:relative;height:clamp(196px,31vh,302px);margin:-28px calc(-1 * var(--pad)) 0;overflow:hidden;pointer-events:none;z-index:0}
 .giant{position:absolute;left:50%;bottom:clamp(20px,4.5vh,44px);transform:translateX(-50%);font-family:var(--disp);font-weight:700;font-size:clamp(58px,15.5vw,218px);line-height:1;color:rgba(16,34,64,.20);-webkit-text-stroke:1.5px rgba(150,200,245,.34);letter-spacing:.015em;pointer-events:none;user-select:none;white-space:nowrap;z-index:1;direction:ltr;padding-top:.07em}
 .g-letter{display:inline-block;color:rgba(16,34,64,.20);-webkit-text-stroke:1.5px rgba(150,200,245,.34)}
-body.turning .g-letter,body.intro .g-letter,body.turning .ridge,body.intro .ridge{will-change:transform,opacity}
+.g-letter,.ridge{will-change:transform,opacity}
 .ridge{position:absolute;left:0;bottom:0;width:100%;height:58%;z-index:2;
   background:linear-gradient(180deg,#0a1424 0%,#050a16 38%,#03060e 100%);
   clip-path:polygon(0 34%,4% 26%,9% 38%,14% 22%,20% 40%,26% 30%,32% 48%,38% 40%,44% 58%,50% 72%,56% 58%,62% 40%,68% 48%,74% 30%,80% 40%,86% 22%,91% 38%,96% 26%,100% 34%,100% 100%,0 100%)}
@@ -1308,24 +1315,38 @@ document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("t
     for(var i=0;i<n;i++)pts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.3,c:Math.random()<.16?"185,242,77":(Math.random()<.3?"49,215,245":"210,225,245"),p:Math.random()*6.28});
   })();
   var lastScrollT=-1e9,lastDrawT=0;
+  /* the twinkle runs on its own clock that FREEZES while a transition or
+     a scroll holds the repaint: resuming on wall-clock time jumped every
+     star's phase at unlock, a whole-sky brightness pop right after the
+     section changed. Frozen, the first repaint after unlock continues
+     exactly where the last one left off. */
+  var clock=0,lastT=0;
   document.addEventListener("scroll",function(){lastScrollT=performance.now()},{capture:true,passive:true});
+  function paint(){
+    if(!W)return;
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){var s=pts[i];var a=.25+.55*Math.abs(Math.sin(s.p+(reduced?0:clock/2600)));ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,6.29);ctx.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";ctx.fill()}
+  }
   function size(){
     var w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||window.innerHeight;
     if(w===W&&h===H)return;
     W=w;H=h;cv.width=w;cv.height=h;
-    if(reduced)draw(0);
+    /* resizing a canvas blanks it: repaint the same sky in the same
+       frame, so a resize at settle never leaves a starless flash */
+    paint();
   }
   /* the twinkle is ambient: ~24fps is plenty, and it never repaints while
      the reader is scrolling or a state transition is running, so it can
      never steal a frame from either */
   function draw(t){
     if(!reduced)requestAnimationFrame(draw);
-    if(t-lastDrawT<42)return;
-    if(document.hidden||document.body.classList.contains("turning")||t-lastScrollT<140)return;
+    var dt=lastT?Math.min(100,t-lastT):0;lastT=t;
+    var held=document.hidden||document.body.classList.contains("turning")||t-lastScrollT<140;
+    if(!held)clock+=dt;
+    if(t-lastDrawT<42||held)return;
     lastDrawT=t;
     if(!W)size();if(!W)return;
-    ctx.clearRect(0,0,W,H);
-    for(var i=0;i<pts.length;i++){var s=pts[i];var a=.25+.55*Math.abs(Math.sin(s.p+(reduced?0:t/2600)));ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,6.29);ctx.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";ctx.fill()}
+    paint();
   }
   size();window.addEventListener("resize",size);requestAnimationFrame(draw);
 })();
@@ -1395,6 +1416,18 @@ function clearEl(el){
   el.classList.remove("choreo");
 }
 function settleEl(el){cancelEl(el);clearEl(el)}
+/* settle an element that stays on screen WITHOUT dropping its .choreo
+   promotion: cancelling the finished identity animation plus removing
+   will-change in the same frame as unlock demoted the layer and
+   re-rastered its text/backdrop a fraction of a pixel off — visible as
+   a shimmer over the background the moment the section landed. The
+   class is only ever removed synchronously at the next transition's
+   start, where it is re-added before any paint. */
+function settleKeepPromo(el){
+  if(!el)return;
+  cancelEl(el);
+  el.style.transform="";el.style.opacity="";el.style.filter="";el.style.clipPath="";
+}
 /* exact current pose, so an interrupted intro/transition hands over cleanly */
 function poseOf(el){
   var m={x:0,y:0,sx:1,sy:1,opacity:1};
@@ -1426,30 +1459,41 @@ function poseOf(el){
    Exactly one background system runs at a time. */
 var camFrames=[],camBitmaps=new Map(),camDecoding=new Set(),camInFlight=0,camPlayhead=-100000,camToken=0,camReady=false;
 var camP=0,camDir=1,camQueue=[],camLook=18,camLastTarget=-1;
+var camDrawnF=-1,camDrawnExact=false,camFadeTimer=0;
 function camCacheReady(){return camReady&&camFrames.length>20}
 /* The six states are six stops along the one camera arc: state i rests at
    progress i/5 (Overview = first frame, Guide = last frame) and EVERY
    state change scrubs the video between the two stops — there is no
    pose-transform or crossfade substitute while the cache is alive.
-   Intermediate stops rest on the exact decoded frame for their progress,
-   shown on the canvas over plate A with identical geometry, so resting,
-   scrubbing and landing are all the same pixels. */
+   EVERY stop, endpoints included, rests on the exact decoded frame for
+   its progress, shown on the canvas over plate A with identical
+   geometry, so resting, scrubbing and landing are all the same pixels
+   and the settle moment changes nothing at all. (Endpoints used to swap
+   back to the 1920px plate encodes at camera-end — a sharpness pop just
+   before unlock.) */
 function progressForPage(idx){return idx/(PAGES.length-1)}
 function frameForProgress(p){return camFrames.length?Math.round(p*(camFrames.length-1)):0}
-function showRestFrame(idx){
+function showRestFrame(idx,fade){
   plateA.style.opacity="1";
   var p=progressForPage(idx);
-  if(p<=0){plateB.style.opacity="0";sceneEl.classList.remove("cam-on");return}
-  if(p>=1){plateB.style.opacity="1";sceneEl.classList.remove("cam-on");return}
   if(camCacheReady()){
     plateB.style.opacity="0";
     drawCam(p,1);
-    sceneEl.classList.add("cam-on");
+    if(!sceneEl.classList.contains("cam-on")){
+      /* the one plate -> canvas handover (cache just landed): crossfade
+         the same frame's two encodes instead of snapping between them */
+      if(fade&&!reducedMq.matches){
+        sceneEl.classList.add("cam-fade");
+        clearTimeout(camFadeTimer);
+        camFadeTimer=setTimeout(function(){sceneEl.classList.remove("cam-fade")},520);
+      }
+      sceneEl.classList.add("cam-on");
+    }
   }else{
     /* only until the frame cache lands (or if it genuinely fails): the two
        plates blend in proportion to the stop's progress */
     plateB.style.opacity=String(p);
-    sceneEl.classList.remove("cam-on");
+    sceneEl.classList.remove("cam-on","cam-fade");
   }
 }
 function setSceneForPage(idx){
@@ -1459,11 +1503,19 @@ function setSceneForPage(idx){
   prewarmAround(idx);
 }
 function finishScene(idx){
-  /* settle exactly on the target stop's frame; the canvas (for an
-     intermediate stop) already shows that frame at identical geometry,
-     so nothing visibly changes */
-  [plateA,plateB,camCanvas].forEach(function(el){cancelEl(el);clearEl(el)});
-  showRestFrame(idx);
+  /* Settle is a no-op for the scene: the scrub already landed on the
+     exact stop frame and the canvas stays up holding it. Nothing is
+     cancelled, cleared, swapped or redrawn here — every one of those
+     used to repaint the background in the unlock frame. The only work
+     left is the plate-blend fallback (cache never landed), whose
+     animation already ends on its rest pose, and the one crossfaded
+     handover if the cache landed mid-transition. */
+  if(camCacheReady()){
+    if(!sceneEl.classList.contains("cam-on"))showRestFrame(idx,true);
+  }else{
+    [plateA,plateB].forEach(function(el){cancelEl(el);clearEl(el)});
+    showRestFrame(idx);
+  }
   prewarmAround(idx);
 }
 /* Decode the neighbouring segment frames while idle, forward first, so the
@@ -1473,7 +1525,13 @@ function prewarmAround(idx){
   if(!camCacheReady())return;
   var target=frameForProgress(progressForPage(idx)),n=camFrames.length,want=[];
   camPlayhead=target;camP=progressForPage(idx);
-  for(var k=0;k<=26;k++){want.push(target+k);if(k)want.push(target-k)}
+  /* the neighbouring STOPS decode first, then the segment frames outward
+     from here: the landing frame of the next scrub is then always in
+     hand long before the camera arrives, so nothing has to snap in
+     after unlock when a late decode finishes */
+  var seg=Math.round((n-1)/(PAGES.length-1));
+  want.push(target,target+seg,target-seg);
+  for(var k=1;k<=seg;k++){want.push(target+k);want.push(target-k)}
   camQueue=want.filter(function(i){return i>=0&&i<n&&!camBitmaps.has(i)&&!camDecoding.has(i)});
   pumpDecode();
 }
@@ -1549,7 +1607,7 @@ function parseMp4(buf){
   }
   throw new Error("no avc track");
 }
-function frameToBlob(canvas){return new Promise(function(res){canvas.toBlob(function(b){res(b)},'image/jpeg',0.86)})}
+function frameToBlob(canvas){return new Promise(function(res){canvas.toBlob(function(b){res(b)},'image/jpeg',0.9)})}
 function decodeWithWebCodecs(buf){
   return new Promise(function(resolve,reject){
     if(!window.VideoDecoder||!window.EncodedVideoChunk){reject(new Error("no webcodecs"));return}
@@ -1634,7 +1692,11 @@ function loadCameraCache(){
       camFrames=blobs;camReady=true;
       camP=progressForPage(pageIdx);camDir=1;
       if(!pageLock&&!document.body.classList.contains("intro")){
-        showRestFrame(pageIdx); /* swap any blend fallback for the exact frame */
+        /* crossfade the plate blend to the exact frame — never snap it,
+           even (especially) while the reader is sitting still. If the
+           cache lands mid-transition or mid-intro, finishScene performs
+           the same crossfaded handover at settle. */
+        showRestFrame(pageIdx,true);
         prewarmAround(pageIdx);
       }
     }
@@ -1696,15 +1758,23 @@ function drawCam(p,dir){
   var target=Math.round(f);
   camPlayhead=target;
   ensureWindow(target,dir);
+  /* already showing this exact frame/blend: redraw nothing. Settle,
+     prewarm decode completions and rest-frame calls all funnel through
+     here, and a redundant full-canvas redraw in the unlock frame is a
+     repaint the reader can see as a shimmer. */
+  if(camDrawnExact&&Math.abs(f-camDrawnF)<0.0001)return true;
   var ctx=camCanvas.getContext("2d");if(!ctx)return false;
   if(camBitmaps.has(i)){
     ctx.globalAlpha=1;
     ctx.drawImage(camBitmaps.get(i),0,0,CAM_W,CAM_H);
+    var exact=frac<=0.01;
     if(frac>0.01&&camBitmaps.has(i+1)){
       ctx.globalAlpha=frac;
       ctx.drawImage(camBitmaps.get(i+1),0,0,CAM_W,CAM_H);
       ctx.globalAlpha=1;
+      exact=true;
     }
+    camDrawnF=f;camDrawnExact=exact;
     return camBitmaps.has(target);
   }
   /* exact frame not decoded yet: hold the nearest frame behind the
@@ -1713,6 +1783,7 @@ function drawCam(p,dir){
   for(var idx=target;idx>=0&&idx<n&&Math.abs(idx-target)<=24;idx+=step){
     if(camBitmaps.has(idx)){ctx.globalAlpha=1;ctx.drawImage(camBitmaps.get(idx),0,0,CAM_W,CAM_H);break}
   }
+  camDrawnF=f;camDrawnExact=false;
   return false;
 }
 /* Fallback ONLY when the frame cache is genuinely unavailable: the plates
@@ -1725,8 +1796,11 @@ function crossfadePlates(from,to,fwd,delay,dur){
   plateA.style.opacity="1";
   plateB.style.opacity=String(p0);
   animateEl(plateB,[{opacity:p0},{opacity:p1}],{delay:delay,duration:dur,easing:COUT});
-  animateEl(plateA,[{transform:"translate3d(0,0,0) scale(1)"},
-                    {transform:"translate3d("+(fwd?-0.6:0.6)+"%,0,0) scale(1.02)"}],
+  /* the lean returns to identity by the end: landing on a transformed
+     pose meant the settle cleanup snapped the plate back at unlock */
+  animateEl(plateA,[{transform:"translate3d(0,0,0) scale(1)",offset:0},
+                    {transform:"translate3d("+(fwd?-0.6:0.6)+"%,0,0) scale(1.02)",offset:0.55},
+                    {transform:"translate3d(0,0,0) scale(1)",offset:1}],
             {delay:delay,duration:dur,easing:COUT});
 }
 /* Camera for a state change: scrub the arc from the current stop's
@@ -1746,8 +1820,9 @@ function cameraForTransition(from,to,fwd){
   camLook=Math.max(14,Math.min(40,Math.round(segFrames*0.4)+10));
   cancelEl(plateA);cancelEl(plateB);cancelEl(camCanvas);
   clearEl(plateA);clearEl(plateB);clearEl(camCanvas);
+  clearTimeout(camFadeTimer);sceneEl.classList.remove("cam-fade");
   plateA.style.opacity="1";
-  plateB.style.opacity=p0>=1?"1":"0";
+  plateB.style.opacity="0";
   var start=performance.now()+delay,shown=sceneEl.classList.contains("cam-on");
   if(shown)drawCam(p0,dir); /* already resting on this exact frame */
   (function tick(now){
@@ -1825,12 +1900,17 @@ function ridgesOf(page){
 function settleRidges(page){
   var r=ridgesOf(page);settleEl(r.l);settleEl(r.r);
 }
-/* glide-then-settle: f(t)=1-1.506t to 0.47s, then 0.293*e^(-(t-.47)/.232) */
+/* glide-then-settle: f(t)=1-1.506t to 0.47s, then 0.293*e^(-(t-.47)/.232),
+   renormalised so f(1.8) is exactly 0: the raw curve still holds ~0.001
+   of a viewport (~0.8px) at the last keyframe, and forcing that to 0 was
+   a sub-pixel snap in the settle frame */
 function glideFrames(reverse,pose){
   var frames=[],H=window.innerHeight;
+  var fEnd=0.293*Math.exp(-(1.8-0.47)/0.232);
   for(var k=0;k<=54;k++){
     var t=k/54*1.8;
-    var f=(k===54)?0:(t<0.47?1-1.506*t:0.293*Math.exp(-(t-0.47)/0.232));
+    var raw=(t<0.47?1-1.506*t:0.293*Math.exp(-(t-0.47)/0.232));
+    var f=Math.max(0,(raw-fEnd)/(1-fEnd));
     var off=(reverse?1-f:f)*H;
     var op=reverse?(pose.opacity+(1-pose.opacity)*(k/54)):1;
     frames.push({transform:tf(pose.x,pose.y+off,pose.sx,pose.sy),opacity:op,offset:k/54});
@@ -1931,8 +2011,12 @@ function entranceReverse(items,page){
               {delay:950+LETTER_DELAYS[i]*0.55,duration:450,easing:COUT});
   });
   var rg=ridgesOf(page);
-  if(rg.r){settleEl(rg.r);animateEl(rg.r,[{transform:"translateX(45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:800,duration:1700,easing:QOUT})}
-  if(rg.l){settleEl(rg.l);animateEl(rg.l,[{transform:"translateX(-45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:840,duration:1700,easing:QOUT})}
+  /* 1400ms, not the intro's 1700: at 800+1700 the ridges were still
+     ~2px out when the 2300ms unlock settled them — a visible snap of
+     the foreground silhouettes right after the section landed. Every
+     reverse animation now finishes before unlock. */
+  if(rg.r){settleEl(rg.r);animateEl(rg.r,[{transform:"translateX(45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:800,duration:1400,easing:QOUT})}
+  if(rg.l){settleEl(rg.l);animateEl(rg.l,[{transform:"translateX(-45%)",opacity:1},{transform:"translateX(0)",opacity:1}],{delay:840,duration:1400,easing:QOUT})}
 }
 /* ---------- intro choreography ---------- */
 function chromeEls(){
@@ -2003,8 +2087,8 @@ function introChoreo(page){
 }
 function cleanupIntro(page){
   settleChrome();
-  itemsFor(page).forEach(function(it){settleEl(it.el)});
-  lettersOf(page).forEach(settleEl);
+  itemsFor(page).forEach(function(it){settleKeepPromo(it.el)});
+  lettersOf(page).forEach(settleKeepPromo);
   settleRidges(page);
   page.classList.remove("masks-on");
   page.inert=false;
@@ -2082,15 +2166,24 @@ function drainPending(){
   if(t!==pageIdx)flipTo(t,inn);else if(inn)scrollPageTo(inn);
 }
 function endTransition(fromPage,toPage,fromItems,toItems,innerId){
-  fromItems.forEach(function(it){settleEl(it.el)});
-  toItems.forEach(function(it){settleEl(it.el)});
-  lettersOf(fromPage).forEach(settleEl);
-  lettersOf(toPage).forEach(settleEl);
-  settleRidges(fromPage);settleRidges(toPage);
-  finishScene(pageIdx);
+  /* Unlock must change nothing the reader can see. Every animation has
+     already finished on its rest pose before this runs (forward glide
+     2280ms, camera 2250/1900ms, reverse ridges 2240ms — all inside the
+     2300ms lock), so: swap the page classes first, settle the leaving
+     page while it is display:none, settle the landed page WITHOUT
+     dropping its layer promotion, and leave the scene exactly as the
+     scrub left it. */
   fromPage.classList.remove("leaving","entering","masks-on","masks-off");
   toPage.classList.remove("leaving","entering","masks-on","masks-off");
   toPage.classList.add("active");
+  fromItems.forEach(function(it){settleEl(it.el)});
+  toItems.forEach(function(it){settleKeepPromo(it.el)});
+  lettersOf(fromPage).forEach(settleEl);
+  lettersOf(toPage).forEach(settleKeepPromo);
+  settleRidges(fromPage);
+  if(toPage.querySelector(".ridge-l"))settleKeepPromo(toPage.querySelector(".ridge-l"));
+  if(toPage.querySelector(".ridge-r"))settleKeepPromo(toPage.querySelector(".ridge-r"));
+  finishScene(pageIdx);
   fromPage.inert=false;toPage.inert=false;
   document.body.classList.remove("turning");
   leanClear();
@@ -2429,7 +2522,7 @@ function draw(now){
   if(target){
     var mp=proj(target.lat,target.lon,R,cx,cy);
     if(mp[2]>0.02){
-      var ph=reduced?0.5:((now%1700)/1700);
+      var ph=reduced?0.5:((pulseClock%1700)/1700);
       ctx.beginPath();ctx.arc(mp[0],mp[1],6+ph*17,0,6.3);ctx.strokeStyle="rgba(185,242,77,"+(0.55*(1-ph)).toFixed(2)+")";ctx.lineWidth=1.6;ctx.stroke();
       ctx.beginPath();ctx.arc(mp[0],mp[1],4.6,0,6.3);ctx.fillStyle="#b9f24d";ctx.fill();ctx.strokeStyle="#131a05";ctx.lineWidth=1.4;ctx.stroke();
       labelEl.style.display="block";labelEl.style.left=mp[0]+"px";labelEl.style.top=mp[1]+"px";
@@ -2446,7 +2539,10 @@ function draw(now){
     readout.textContent="LAT "+rotLat.toFixed(1)+" · LON "+normLon(-rotLon).toFixed(1);
   }else readout.style.display="none";
 }
-var lastT=0,lastScrollT=-1e9;
+/* pulseClock freezes with the loop while a transition/scroll holds the
+   globe, so the marker ring resumes at the same phase instead of
+   snapping to a new radius at unlock */
+var lastT=0,lastScrollT=-1e9,pulseClock=0;
 document.addEventListener("scroll",function(){lastScrollT=performance.now()},{capture:true,passive:true});
 function loop(now){
   requestAnimationFrame(loop);
@@ -2457,7 +2553,7 @@ function loop(now){
      the globe resumes the moment things settle — it stays independent of
      scroll, it just never steals a frame from it */
   if(document.body.classList.contains("turning")||(!dragging&&now-lastScrollT<120)){lastT=now;return}
-  var dt=Math.min(80,now-(lastT||now));lastT=now;
+  var dt=Math.min(80,now-(lastT||now));lastT=now;pulseClock+=dt;
   if(tRotLon!=null){
     var d=normLon(tRotLon-rotLon);
     rotLon+=d*Math.min(1,dt/260);
