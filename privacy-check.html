@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
+<script>document.documentElement.classList.add("pre")</script>
 <link rel="manifest" href="manifest.webmanifest"/>
 <meta name="theme-color" content="#04060d"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -40,12 +41,17 @@ body{margin:0}
 [dir="ltr"]{--sans:"Space Grotesk","Vazirmatn",-apple-system,"Segoe UI",Arial,sans-serif;--knob-x:19px;--fade-deg:90deg;--prog-deg:90deg}
 [dir="rtl"]{--knob-x:-19px;--fade-deg:270deg;--prog-deg:270deg}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.75;font-size:16px;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#05070f 0%,#04060d 40%,#050810 100%)}
+#backdrop{position:fixed;inset:-6%;z-index:0;pointer-events:none;transform-origin:50% 50%;will-change:transform;background:
   radial-gradient(900px 600px at 88% -5%,rgba(38,64,140,.35),transparent 60%),
   radial-gradient(800px 700px at -10% 30%,rgba(10,90,90,.22),transparent 60%),
-  radial-gradient(700px 500px at 110% 75%,rgba(80,30,90,.16),transparent 60%),
-  linear-gradient(180deg,#05070f 0%,#04060d 40%,#050810 100%)}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  radial-gradient(700px 500px at 110% 75%,rgba(80,30,90,.16),transparent 60%)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;transform-origin:50% 50%;will-change:transform}
+/* pre-intro: scene zoomed in, chrome and state content held off-stage */
+html.pre #backdrop,html.pre #stars{transform:scale(1.3)}
+html.pre .page{visibility:hidden!important}
+html.pre header.top .wordmark,html.pre header.top .live-ind,html.pre nav.anchors a,html.pre .lang-switch,html.pre #rerunTop,html.pre .sidenav,html.pre .pn-btn,html.pre #toTop{opacity:0}
+body.intro nav.anchors{overflow:hidden}
 a{color:var(--cyan)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
 button,[role="button"],select,summary{font:inherit}
@@ -79,19 +85,33 @@ nav.anchors a[aria-current="true"]{color:var(--cyan);border-color:rgba(49,215,24
 .btn[disabled]{opacity:.55;cursor:wait}
 /* ---------- layout & section heads ---------- */
 main{flex:1;min-height:0;width:100%;position:relative;z-index:1;overflow:hidden}
-.track{position:relative;height:100%;perspective:1600px;perspective-origin:50% 42%}
-.page{--pad:max(20px,calc((100vw - 1280px)/2));position:absolute;inset:0;overflow-y:auto;overflow-x:clip;padding:28px var(--pad) 64px;scrollbar-width:thin;scrollbar-color:rgba(126,166,224,.35) transparent;transform:translateX(108%);pointer-events:none;z-index:0}
-.page.active{transform:none;pointer-events:auto;z-index:1}
+.track{position:relative;height:100%}
+.page{--pad:max(20px,calc((100vw - 1280px)/2));position:absolute;inset:0;overflow-y:auto;overflow-x:clip;overflow-anchor:none;padding:28px var(--pad) 64px;scrollbar-width:thin;scrollbar-color:rgba(126,166,224,.35) transparent;visibility:hidden;pointer-events:none;z-index:0}
+.page{display:none}
+.page.active{display:block;visibility:visible;pointer-events:auto;z-index:1}
+.page.leaving{display:block;visibility:visible;pointer-events:none;z-index:1}
+.page.entering{display:block;visibility:visible;pointer-events:none;z-index:2}
 .page.hero{position:absolute}
-.page.under{transform:none;z-index:1}
-.page.sheet{z-index:3;will-change:transform,opacity,filter;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-[dir="rtl"] .page.sheet{transform-origin:100% 50%}
-[dir="ltr"] .page.sheet{transform-origin:0% 50%}
-#castShadow{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
-.sheet-shade{position:absolute;inset-inline:0;z-index:40;pointer-events:none}
-.page.pg-in>*:not(.giant){animation:pgIn .55s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--pd,0ms)}
-@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.page.pg-in>*{animation:none}}
+#edgeShade{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}
+.choreo{will-change:transform,opacity}
+/* overflow masks for title/body/kicker/chip entrances and exits; a state in
+   its glide phase un-clips them so elements can travel a full viewport */
+.mask{overflow:hidden}
+.m-kicker{margin:-.05em 0 calc(12px - .05em);padding:.05em 0}
+.m-kicker .kicker{margin:0}
+.m-title{margin:-.08em 0 calc(8px - .1em);padding:.08em 0 .1em}
+.m-title h2.sec{margin:0}
+.m-body{margin:-.06em 0 calc(18px - .12em);padding:.06em 0 .12em}
+.m-body p.lede{margin:0}
+.hero .m-body{margin:14px 0 -.12em}
+.hero .hero-lede{margin:0}
+.chip-mask{overflow:hidden;border-radius:13px}
+.chip-mask .chip{height:100%}
+.ip-mask{min-width:0}
+.page.masks-on .ip-mask{overflow:hidden;border-radius:18px}
+.page.masks-off .mask,.page.masks-off .chip-mask{overflow:visible}
+.page:not(.active):not(.entering):not(.leaving) .marquee .track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#progress,.pn-btn,.btn{transition:none}}
 .page .faq{margin-top:38px}
 .page>footer{margin:36px calc(-1 * var(--pad)) -64px;padding:0 var(--pad)}
 .sec-head{margin:0 0 22px}
@@ -108,7 +128,8 @@ p.lede{color:var(--muted);margin:0 0 18px;font-size:15.5px;max-width:72ch;line-h
 .panel-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
 /* ---------- hero ---------- */
 .hero{position:relative;padding:34px 0 8px;overflow-x:clip}
-.giant{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-weight:700;font-size:clamp(64px,20vw,248px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(140,180,240,.13);letter-spacing:.01em;pointer-events:none;user-select:none;white-space:nowrap;z-index:0;direction:ltr;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+.giant{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-weight:700;font-size:clamp(64px,20vw,248px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(140,180,240,.13);letter-spacing:.01em;pointer-events:none;user-select:none;white-space:nowrap;z-index:0;direction:ltr;overflow:hidden;padding-top:.07em;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+.g-letter{display:inline-block;color:transparent;-webkit-text-stroke:1.5px rgba(140,180,240,.13)}
 .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:start;margin-top:clamp(56px,9vw,120px)}
 @media(max-width:920px){.hero-grid{grid-template-columns:1fr;margin-top:64px}}
 .hero-lede{font-size:clamp(16px,1.7vw,19px);line-height:2.1;color:#c6d4e8;margin:26px 0 0;max-width:56ch}
@@ -301,13 +322,14 @@ table.kv tr:first-child th,table.kv tr:first-child td{border-top:none}
 .tool .out{font-family:var(--mono);font-size:12.5px;line-height:1.75;background:#040910;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:54px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;color:#9fe8f7}
 .tool .out:empty::before{content:attr(data-empty);color:var(--muted2);font-family:var(--sans)}
 .tool .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-/* ---------- marquee: a quiet time-based loop. Scroll now turns the book's
-   pages; it never drives content animation. ---------- */
+/* ---------- marquee: a quiet time-based loop; state switches slide the
+   whole strip sideways, scroll never drives the loop itself. ---------- */
 .marquee .track{animation:mqmove 30s linear infinite}
 @keyframes mqmove{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.marquee .track{animation:none}}
 /* ---------- globe page: the observatory fills its own page ---------- */
-#globeSec{display:flex;flex-direction:column}
+#globeSec{flex-direction:column}
+#globeSec.active,#globeSec.entering,#globeSec.leaving{display:flex}
 #globeSec .globe-grid{flex:1;min-height:480px}
 /* ---------- fixed chrome: side dots, prev/next, pill ---------- */
 .sidenav{position:fixed;top:50%;transform:translateY(-50%);inset-inline-start:14px;z-index:55;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
@@ -340,6 +362,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
 </style>
 </head>
 <body>
+<div id="backdrop" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div id="progress" aria-hidden="true"></div>
 <a class="skip" href="#verdictSec" data-i18n="skip">پرش به نتیجه بررسی</a>
@@ -377,7 +400,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <div class="track" id="bookTrack">
   <!-- ======= 01 · OVERVIEW / HERO ======= -->
   <section class="block page hero active" id="verdictSec" aria-labelledby="verdictH">
-    <div class="giant" aria-hidden="true">PRIVACY</div>
+    <div class="giant" aria-hidden="true"><span class="g-letter">P</span><span class="g-letter">R</span><span class="g-letter">I</span><span class="g-letter">V</span><span class="g-letter">A</span><span class="g-letter">C</span><span class="g-letter">Y</span></div>
     <div class="errbar" id="errBar" role="alert">
       <b data-i18n="errTitle">بررسی کامل نشد</b>
       <p id="errText">—</p>
@@ -385,24 +408,24 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
     <div class="hero-grid">
       <div>
-        <p class="kicker"><span class="kick-pre">Exposure / 01 ·</span><span data-i18n="heroKick">سیگنال‌های قابل مشاهده</span></p>
-        <p class="hero-lede" data-i18n="heroLede">آی‌پی، مکان، ارائه‌دهنده و ردپای مرورگرتان — همان چیزی که هر سایتی در لحظهٔ ورود می‌بیند؛ این‌جا شفاف، زنده و دوزبانه ببینیدش.</p>
+        <div class="mask m-kicker"><p class="kicker"><span class="kick-pre">Exposure / 01 ·</span><span data-i18n="heroKick">سیگنال‌های قابل مشاهده</span></p></div>
+        <div class="mask m-body"><p class="hero-lede" data-i18n="heroLede">آی‌پی، مکان، ارائه‌دهنده و ردپای مرورگرتان — همان چیزی که هر سایتی در لحظهٔ ورود می‌بیند؛ این‌جا شفاف، زنده و دوزبانه ببینیدش.</p></div>
         <div class="hero-ctas">
           <a class="btn" href="#channelsSec" style="text-decoration:none;display:inline-flex;align-items:center" data-i18n="ctaReport">گزارش کامل ↓</a>
           <a class="btn ghost" href="#toolsSec" style="text-decoration:none;display:inline-flex;align-items:center" data-i18n="ctaTools">آزمایشگاه ابزارها</a>
         </div>
         <div class="chips">
-          <div class="chip"><div class="k" data-i18n="city">شهر</div><div class="v" id="hCity">…</div></div>
-          <div class="chip"><div class="k" data-i18n="region">استان / منطقه</div><div class="v" id="hRegion">…</div></div>
-          <div class="chip"><div class="k" data-i18n="postal">کد پستی</div><div class="v mono" dir="ltr" id="hPostal">…</div></div>
-          <div class="chip"><div class="k" data-i18n="country">کشور</div><div class="v" id="hCountry">…</div></div>
-          <div class="chip"><div class="k">DNS</div><div class="v mono" dir="ltr" id="hDns">…</div></div>
-          <div class="chip"><div class="k" data-i18n="system">سیستم</div><div class="v" id="hOs">…</div></div>
-          <div class="chip"><div class="k" data-i18n="browser">مرورگر</div><div class="v" id="hBrowser">…</div></div>
-          <div class="chip"><div class="k" data-i18n="provider">ارائه‌دهنده</div><div class="v" id="hIsp">…</div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="city">شهر</div><div class="v" id="hCity">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="region">استان / منطقه</div><div class="v" id="hRegion">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="postal">کد پستی</div><div class="v mono" dir="ltr" id="hPostal">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="country">کشور</div><div class="v" id="hCountry">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k">DNS</div><div class="v mono" dir="ltr" id="hDns">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="system">سیستم</div><div class="v" id="hOs">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="browser">مرورگر</div><div class="v" id="hBrowser">…</div></div></div>
+          <div class="chip-mask"><div class="chip"><div class="k" data-i18n="provider">ارائه‌دهنده</div><div class="v" id="hIsp">…</div></div></div>
         </div>
       </div>
-      <div class="card ipcard">
+      <div class="ip-mask"><div class="card ipcard">
         <div class="top-row">
           <span class="cap" id="verdictH" data-i18n="yourIp">آی‌پی عمومی شما — همان چیزی که هر سایت می‌بیند</span>
           <span class="live-sig"><i></i><span data-i18n="liveSignal">سیگنال زنده</span></span>
@@ -427,7 +450,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
         <p class="verdict-line" id="scoreBlurb" data-i18n="runningLine">در حال خواندن اتصال شما — نتیجه هر کانال به‌محض آماده‌شدن نمایش داده می‌شود.</p>
         <p class="trust-line" data-i18n="trustLine">این بررسی در همین زبانه انجام می‌شود: فقط جست‌وجوهای معمولی آی‌پی به سرویس‌های عمومی می‌رود — همان درخواستی که هر سایتی می‌بیند — و امتیاز همین‌جا محاسبه می‌شود. هیچ ردیاب یا اسکریپت تبلیغاتی‌ای در این صفحه بارگذاری نمی‌شود.</p>
         <div class="foot-strip"><span>IP / <b id="hIpFoot">—</b></span><span><b id="hScoreFoot">—</b> / 100</span></div>
-      </div>
+      </div></div>
     </div>
 
     <!-- marquee -->
@@ -438,9 +461,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <!-- ======= 02 · GLOBE: its own page, driven only by its own controls ======= -->
   <section class="block page" id="globeSec" aria-labelledby="globeH">
       <div class="sec-head">
-        <p class="kicker">Live IP Geography / 02 · Network Observatory</p>
-        <h2 class="sec" id="globeH" data-i18n="globeH">جغرافیای زندهٔ آی‌پی</h2>
-        <p class="lede" data-i18n="globeLede">کشور و موقعیت تقریبی آی‌پی عمومی شما، روی نقشهٔ واقعی مرز کشورها نمایش داده می‌شود.</p>
+        <div class="mask m-kicker"><p class="kicker">Live IP Geography / 02 · Network Observatory</p></div>
+        <div class="mask m-title"><h2 class="sec" id="globeH" data-i18n="globeH">جغرافیای زندهٔ آی‌پی</h2></div>
+        <div class="mask m-body"><p class="lede" data-i18n="globeLede">کشور و موقعیت تقریبی آی‌پی عمومی شما، روی نقشهٔ واقعی مرز کشورها نمایش داده می‌شود.</p></div>
       </div>
       <div class="globe-grid">
         <div class="card origin">
@@ -484,9 +507,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <!-- ======= 03 · REPORT: inspection console ======= -->
   <section class="block page" id="channelsSec" aria-labelledby="chanH">
     <div class="sec-head">
-      <p class="kicker">Inspection / 03</p>
-      <h2 class="sec" id="chanH" data-i18n="consoleH">کنسول بازرسی</h2>
-      <p class="lede" data-i18n="chanLede">یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.</p>
+      <div class="mask m-kicker"><p class="kicker">Inspection / 03</p></div>
+      <div class="mask m-title"><h2 class="sec" id="chanH" data-i18n="consoleH">کنسول بازرسی</h2></div>
+      <div class="mask m-body"><p class="lede" data-i18n="chanLede">یک اتصال از چهار کانال می‌تواند نشت کند. هر کارت یک حکم روشن دارد: وضعیت، مدرک اصلی، و قدم بعدی.</p></div>
     </div>
     <div class="console-bar" aria-live="polite">
       <span class="panel-tag"><span class="dot"></span><span class="pt-txt">Inspection Console</span></span>
@@ -522,9 +545,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
 
     <div class="sec-head" style="margin-top:44px">
-      <p class="kicker">Privacy Report / 03</p>
-      <h2 class="sec" data-i18n="scoreH">امتیاز و گزارش حریم خصوصی</h2>
-      <p class="lede" data-i18n="consistLede">امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.</p>
+      <div class="mask m-kicker"><p class="kicker">Privacy Report / 03</p></div>
+      <div class="mask m-title"><h2 class="sec" data-i18n="scoreH">امتیاز و گزارش حریم خصوصی</h2></div>
+      <div class="mask m-body"><p class="lede" data-i18n="consistLede">امتیاز از ۱۰۰ شروع می‌شود و برای هر ناسازگاری کم می‌شود. این سه ردیف، مهم‌ترین کسرها را توضیح می‌دهند.</p></div>
     </div>
     <div class="score-grid">
       <div class="card consist">
@@ -541,8 +564,8 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
 
     <div class="sec-head" style="margin-top:44px">
-      <p class="kicker">Snapshot / 03</p>
-      <h2 class="sec" data-i18n="snapH">اتصال شما، از نگاه اینترنت</h2>
+      <div class="mask m-kicker"><p class="kicker">Snapshot / 03</p></div>
+      <div class="mask m-title"><h2 class="sec" data-i18n="snapH">اتصال شما، از نگاه اینترنت</h2></div>
     </div>
     <div class="snap">
       <div class="card cell"><div class="k" data-i18n="publicIp">آی‌پی عمومی</div><div class="v mono" dir="ltr" id="sIp">…</div><div class="s" id="sIpType">در حال شناسایی…</div></div>
@@ -560,8 +583,8 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <!-- ======= 03 · DETAILS ======= -->
   <section class="block page" id="detailsSec">
     <div class="sec-head">
-      <p class="kicker">Technical / 04</p>
-      <h2 class="sec" data-i18n="detailsH">جزئیات فنی و بررسی‌های تطبیقی</h2>
+      <div class="mask m-kicker"><p class="kicker">Technical / 04</p></div>
+      <div class="mask m-title"><h2 class="sec" data-i18n="detailsH">جزئیات فنی و بررسی‌های تطبیقی</h2></div>
     </div>
     <details class="more" id="detailsBox"><summary><span data-i18n="fullDetail">جزئیات فنی کامل</span><span class="chev">+</span></summary><div class="body"><table class="kv" id="detailTable"><tbody></tbody></table></div></details>
     <div class="tables" style="margin-top:12px">
@@ -575,9 +598,9 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <!-- ======= 04 · TOOLS LAB ======= -->
   <section class="block page" id="toolsSec" aria-labelledby="toolsH">
     <div class="sec-head">
-      <p class="kicker">Tools Lab / 05</p>
-      <h2 class="sec" id="toolsH" data-i18n="toolsH">آزمایشگاه ابزارها</h2>
-      <p class="lede" data-i18n="toolsLede">این ابزارها فقط وقتی اجرا می‌شوند که خودتان دکمه‌شان را بزنید — هیچ‌کدام خودکار اجرا نمی‌شوند.</p>
+      <div class="mask m-kicker"><p class="kicker">Tools Lab / 05</p></div>
+      <div class="mask m-title"><h2 class="sec" id="toolsH" data-i18n="toolsH">آزمایشگاه ابزارها</h2></div>
+      <div class="mask m-body"><p class="lede" data-i18n="toolsLede">این ابزارها فقط وقتی اجرا می‌شوند که خودتان دکمه‌شان را بزنید — هیچ‌کدام خودکار اجرا نمی‌شوند.</p></div>
     </div>
     <div class="tools">
       <div class="card tool"><h3 data-i18n="rtcH">تست نشت WebRTC</h3><p data-i18n="rtcP">WebRTC می‌تواند آدرس‌هایی را لو بدهد که VPN شما نمی‌بیند. این تست اتصال همتا باز می‌کند و همه آدرس‌های پیشنهادی مرورگر را فهرست می‌کند. آدرس‌های خصوصی (مثل 192.168…) و نام‌های .local نشت عمومی نیستند.</p><div class="out" id="outRtc" data-empty="هنوز اجرا نشده است." aria-live="polite"></div><div class="row"><button class="btn" type="button" id="runRtc" data-i18n="runTest">اجرای تست</button></div></div>
@@ -590,15 +613,15 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
   <!-- ======= 05 · GUIDE ======= -->
   <section class="block page" id="learnSec" aria-labelledby="howH">
     <div class="sec-head">
-      <p class="kicker">Guide / 06</p>
-      <h2 class="sec" id="howH" data-i18n="howH">این بررسی چطور کار می‌کند؟</h2>
+      <div class="mask m-kicker"><p class="kicker">Guide / 06</p></div>
+      <div class="mask m-title"><h2 class="sec" id="howH" data-i18n="howH">این بررسی چطور کار می‌کند؟</h2></div>
     </div>
     <div class="how">
       <article class="card step"><div class="n"><span class="n-txt">01 · IP</span></div><h3 data-i18n="j1t">آدرس شما، آشکار برای هر سایت</h3><p data-i18n="j1p">به‌محض اتصال، آی‌پی عمومی‌تان مثل آدرس برگشت روی هر بسته است و برای هر سایتی خواناست.</p></article>
       <article class="card step"><div class="n"><span class="n-txt">02 · DNS</span></div><h3 data-i18n="j2t">DNS داستان دوم را می‌گوید</h3><p data-i18n="j2p">حتی با تونل، پرس‌وجوهای DNS ممکن است از مسیر و کشور دیگری بروند. ناسازگاری این دو روایت همان جایی است که ناشناس‌ماندن می‌شکند.</p></article>
       <article class="card step"><div class="n"><span class="n-txt">03 · FP</span></div><h3 data-i18n="j3t">اثر انگشت، چهره مرورگر شما</h3><p data-i18n="j3p">در پایان مسیر، نوبت چهره دستگاه است: فونت‌ها، گرافیک، ساعت و زبان. بهترین دفاع، معمولی‌بودن و سازگار بودن همه این روایت‌هاست.</p></article>
     </div>
-    <h2 class="sec" id="learnH" data-i18n="learnH" style="margin-top:34px">این‌ها چطور کار می‌کنند؟</h2>
+    <div class="mask m-title" style="margin-top:34px"><h2 class="sec" id="learnH" data-i18n="learnH">این‌ها چطور کار می‌کنند؟</h2></div>
     <div class="articles">
       <article class="card"><h3 data-i18n="a1h">آی‌پی شما مثل آدرس برگشت است</h3><p data-i18n="a1p1">هر اتصالی یک آی‌پی عمومی دارد چون پاسخ‌ها باید جایی برگردند. همین یک عدد، ارائه‌دهنده، شهری که ترافیک از آن وارد اینترنت می‌شود و نوع خط (خانگی، موبایل یا دیتاسنتر) را معمولاً مشخص می‌کند. سایت‌ها آن را به‌صورت پیش‌فرض ثبت می‌کنند و چون یک خانه معمولاً یک آی‌پی دارد، بیشتر «خانه» را مشخص می‌کند تا «شخص» را — که باز هم کافی است.</p><p data-i18n="a1p2">آی‌پی‌ها دو نسل دارند: IPv4 چهارعددی و IPv6 طولانی‌تر. خیلی از اتصال‌ها هر دو را دارند و ابزاری که فقط یکی را پنهان کند، هیچ‌کدام را پنهان نکرده است. آی‌پی هم ثابت نیست: با جابه‌جایی، ری‌استارت مودم یا تغییر شبکه عوض می‌شود؛ پس آن را یک برچسب مکانی تقریبی و متغیر بدانید.</p></article>
       <article class="card"><h3 data-i18n="a2h">VPN و پروکسی کجا نشت می‌کنند؟</h3><p data-i18n="a2p1">VPN آدرس برگشت را عوض می‌کند، اما سه کانال کناری معمولاً لو می‌دهند: DNS (پرس‌وجوهای نام دامنه هنوز از resolver ارائه‌دهنده برود)، WebRTC (زیرساخت تماس صوتی/تصویری که آدرس‌های کاندید جمع می‌کند) و قطع‌شدن لحظه‌ای تونل. پروکسی‌ها هم فقط ترافیک داخل محدوده‌شان را می‌برند و بقیه مستقیم می‌رود؛ پروکسی رایگان ناشناس هم می‌تواند خودش ناظر ترافیک شما باشد.</p><p data-i18n="a2p2">روش درست مقایسه: اول بدون VPN آی‌پی و resolver واقعی‌تان را همین‌جا ثبت کنید، بعد وصل شوید و «بررسی دوباره» را بزنید — نتیجه قبلی زیر امتیاز می‌ماند تا تغییر را ببینید. روی موبایل، وای‌فای و دیتای سیم‌کارت را جدا جدا تست کنید؛ این تست فقط مرورگر را می‌سنجد، نه بقیه برنامه‌ها را.</p></article>
@@ -607,7 +630,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;background:rgba(5,8,17,.
     </div>
 
   <section class="faq" aria-labelledby="faqH">
-    <h2 class="sec" id="faqH" data-i18n="faqH">پرسش‌ها</h2>
+    <div class="mask m-title"><h2 class="sec" id="faqH" data-i18n="faqH">پرسش‌ها</h2></div>
     <details><summary><span data-i18n="q1">آیا امتیاز من جایی ذخیره یا ارسال می‌شود؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q1a">نه. جست‌وجوهای شناسایی آی‌پی درخواست‌های معمولی به سرویس‌های عمومی‌اند و امتیاز در همین تب محاسبه می‌شود و با بستن تب از بین می‌رود.</div></details>
     <details><summary><span data-i18n="q2">چرا شهر من اشتباه است؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q2a">مکان از روی آی‌پی حدس زده می‌شود، نه از GPS دستگاه. اپراتورها ترافیک را از هاب‌های منطقه‌ای عبور می‌دهند و دیتابیس‌ها هم گاهی عقب‌اند. دقت معمولاً در حد شهر است، نه محله.</div></details>
     <details><summary><span data-i18n="q3">آیا VPN امتیاز را ۱۰۰ می‌کند؟</span><span class="chev">+</span></summary><div class="body" data-i18n="q3a">نه به‌تنهایی. VPN آی‌پی و ارائه‌دهنده را درست می‌کند، اما DNS، ساعت، زبان، WebRTC و اثر انگشت روی دستگاه شما می‌مانند. و حتی ۱۰۰ هم تضمین ناشناس‌ماندن نیست؛ فقط یعنی در این بررسی ناسازگاری‌ای دیده نشد.</div></details>
@@ -1047,42 +1070,337 @@ document.querySelectorAll("details").forEach(function(dt){dt.addEventListener("t
   function draw(t){ctx.clearRect(0,0,W,H);for(var i=0;i<pts.length;i++){var s=pts[i];var a=.25+.55*Math.abs(Math.sin(s.p+(reduced?0:t/2600)));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";ctx.fill()}if(!reduced)requestAnimationFrame(draw)}
   size();window.addEventListener("resize",size);requestAnimationFrame(draw);
 })();
-/* ================= the book: real 3D page turns ======
-   The site is a book of six full-screen pages stacked as layers. Turning a
-   page is a true page flip, not a slide: the turning page becomes a sheet
-   that rotates in 3D around the spine edge (inline-start), lit by a paper
-   shading gradient whose fold shadow and travelling sheen are computed per
-   frame, while it casts a moving soft shadow on the page revealed beneath
-   and that page's content rises in, staggered, as the sheet lifts. Going
-   forward the current page is the sheet and flies away; going back, the
-   previous page is the sheet and lands on top with a small physical settle.
-   A turn takes 950ms on a cubic-bezier(0.4,0,0.2,1) ease — slow enough to
-   read as paper, never past the 1000ms ceiling. The wheel is gated hard:
-   deltas are normalised and accumulated to a 90px threshold, a peak-latch
-   absorbs the momentum tail of the gesture that fired, and input is locked
-   for the turn plus 120ms, so one deliberate gesture turns exactly one
-   page. Inside a page, scrolling behaves normally until the edge is
-   reached. The globe is NOT part of any scroll effect — it answers only to
-   its own controls (drag, auto-rotate, speed and zoom sliders, Ctrl+scroll,
-   pinch). */
+/* ================= cinematic states: masked exits, glide-settle entrances ======
+   The site is six full-viewport states. Persistent chrome (header, nav,
+   language toggle, counter, side dots, prev/next) never moves during a
+   transition; only the page content choreographs, over a backdrop that arcs
+   slowly like a camera move. Forward: the outgoing title slides up into its
+   mask, body text drops into its bottom mask, chips/cards sink staggered,
+   the giant word's letters drop out one by one and the marquee slides out
+   sideways; the incoming state rises from one viewport below on a
+   glide-then-exponential-settle curve (55 keyframes, 1800ms). Reverse
+   mirrors it: outgoing elements run the mirrored curve down with reversed
+   lags, the incoming state replays its masked entrance from an 800ms base.
+   One deliberate gesture switches exactly one state: wheel deltas are
+   normalised and accumulated to 90px, a peak-latch absorbs the trackpad
+   momentum tail, a fling into the edge is absorbed, and input is locked
+   while a transition runs (~2300ms). Inside a state, scrolling behaves
+   normally until its edge. The globe is NOT part of any scroll effect — it
+   answers only to its own controls; its panel merely fades while the chrome
+   around it choreographs. */
 var PAGES=["verdictSec","globeSec","channelsSec","detailsSec","toolsSec","learnSec"];
 var pageIdx=0,pageLock=false,pendingTarget=null,pendingInner=null,lockUntil=0;
-var bookEl=$("bookMain"),trackEl=$("bookTrack");
+var introLockUntil=0,introStarted=false,transitionToken=0,introToken=0;
+var transitionTimer=0,introTimer=0,introUnlockTimer=0;
+var bookEl=$("bookMain"),trackEl=$("bookTrack"),backdropEl=$("backdrop"),starsEl=$("stars");
 var reducedMq=window.matchMedia("(prefers-reduced-motion: reduce)");
-var shadowEl=document.createElement("div");shadowEl.id="castShadow";shadowEl.setAttribute("aria-hidden","true");trackEl.appendChild(shadowEl);
-var shadeEl=document.createElement("div");shadeEl.className="sheet-shade";shadeEl.setAttribute("aria-hidden","true");
-/* cubic-bezier solver: the turn runs on (0.4,0,0.2,1) — ease-in-out, no
-   overshoot; the backward turn lands on (0.33,1.22,0.4,1), whose slight
-   overshoot past flat reads as the page settling onto the stack. */
-function cubicBezier(x1,y1,x2,y2){
-  function sx(t){var u=1-t;return 3*u*u*t*x1+3*u*t*t*x2+t*t*t}
-  function sy(t){var u=1-t;return 3*u*u*t*y1+3*u*t*t*y2+t*t*t}
-  function dx(t){var u=1-t;return 3*u*u*x1+6*u*t*(x2-x1)+3*t*t*(1-x2)}
-  return function(x){var t=x;for(var i=0;i<5;i++){var cx=sx(t)-x;if(Math.abs(cx)<.0005)break;var d=dx(t);if(Math.abs(d)<.0005)break;t-=cx/d}return sy(t)};
-}
-var easeFlip=cubicBezier(.4,0,.2,1);
-var easeLand=cubicBezier(.33,1.22,.4,1);
+var edgeShade=document.createElement("div");edgeShade.id="edgeShade";edgeShade.setAttribute("aria-hidden","true");trackEl.appendChild(edgeShade);
+var QOUT="cubic-bezier(.25,1,.5,1)",COUT="cubic-bezier(.33,1,.68,1)",CIN="cubic-bezier(.32,0,.67,0)";
+var LETTER_DELAYS=[0,100,270,240,200,370,440]; /* letters land 1,2,5,4,3,6,7 */
+var animReg=new Map();
+function isRTL(){return document.documentElement.dir==="rtl"}
 function pageEl(i){return $(PAGES[i])}
+function tf(x,y,sx,sy){
+  var s="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0)";
+  if(sx!=null&&(Math.abs(sx-1)>.0001||Math.abs((sy==null?sx:sy)-1)>.0001))s+=" scale("+sx.toFixed(4)+","+(sy==null?sx:sy).toFixed(4)+")";
+  return s;
+}
+function animateEl(el,frames,opts){
+  if(!el||!el.animate||reducedMq.matches)return null;
+  var o={fill:"both"};for(var k in opts)o[k]=opts[k];
+  var a=el.animate(frames,o);
+  if(!animReg.has(el))animReg.set(el,new Set());
+  animReg.get(el).add(a);
+  function done(){var s=animReg.get(el);if(s){s.delete(a);if(!s.size)animReg.delete(el)}}
+  a.onfinish=done;a.oncancel=done;
+  return a;
+}
+function cancelEl(el){
+  var s=animReg.get(el);if(!s)return;
+  Array.from(s).forEach(function(a){try{a.commitStyles()}catch(e){}try{a.cancel()}catch(e){}});
+  animReg.delete(el);
+}
+function clearEl(el){
+  if(!el)return;
+  el.style.transform="";el.style.opacity="";el.style.filter="";el.style.clipPath="";
+  el.classList.remove("choreo");
+}
+function settleEl(el){cancelEl(el);clearEl(el)}
+/* exact current pose, so an interrupted intro/transition hands over cleanly */
+function poseOf(el){
+  var m={x:0,y:0,sx:1,sy:1,opacity:1};
+  if(!el)return m;
+  var cs=getComputedStyle(el);
+  m.opacity=parseFloat(cs.opacity||"1");
+  var t=cs.transform;
+  if(t&&t!=="none"){
+    var p=t.match(/matrix\(([^)]+)\)/);
+    if(p){var v=p[1].split(",").map(Number);if(v.length===6){m.sx=v[0];m.sy=v[3];m.x=v[4];m.y=v[5]}}
+  }
+  return m;
+}
+/* ---------- backdrop "camera": each state is a slightly arced angle ---------- */
+function backdropPose(idx){
+  var sign=isRTL()?1:-1;
+  return {x:sign*idx*window.innerWidth*0.0055,y:-idx*window.innerHeight*0.0018,s:1+idx*0.012};
+}
+function setBackdrop(idx){
+  var p=backdropPose(idx),t=tf(p.x,p.y,p.s,p.s);
+  [backdropEl,starsEl].forEach(function(el){if(el){cancelEl(el);el.style.transform=t;el.style.opacity=""}});
+}
+function arcBackdrop(toIdx,delay,dur,fromPose){
+  var target=backdropPose(toIdx),start=fromPose||poseOf(backdropEl),frames=[],steps=36;
+  for(var i=0;i<=steps;i++){
+    var p=i/steps,e=1-Math.pow(1-p,3); /* ease-out cubic, exact */
+    frames.push({transform:tf(start.x+(target.x-start.x)*e,start.y+(target.y-start.y)*e,start.sx+(target.s-start.sx)*e,start.sy+(target.s-start.sy)*e),offset:p});
+  }
+  [backdropEl,starsEl].forEach(function(el){animateEl(el,frames,{delay:delay,duration:dur,easing:"linear"})});
+}
+/* ---------- choreography items per state, in reading (DOM) order ---------- */
+function kindOf(el){
+  var c=el.classList;
+  if(c.contains("kicker"))return "kicker";
+  if(c.contains("sec")||c.contains("hero-lede"))return "title";
+  if(c.contains("lede"))return "body";
+  if(c.contains("chip"))return "chip";
+  if(c.contains("marquee"))return "decor";
+  if(c.contains("globe-panel"))return "globe";
+  if(c.contains("chan")||c.contains("cell")||c.contains("tool")||c.contains("step")||c.contains("consist")||c.contains("card")||c.contains("origin")||el.tagName==="DETAILS")return "card";
+  return "block";
+}
+function itemsFor(page){
+  var els=[];
+  if(page.id==="verdictSec"){
+    var eb=page.querySelector(".errbar"),k=page.querySelector(".kicker"),t=page.querySelector(".hero-lede"),ct=page.querySelector(".hero-ctas");
+    if(eb)els.push(eb);if(k)els.push(k);if(t)els.push(t);if(ct)els.push(ct);
+    page.querySelectorAll(".chip").forEach(function(el){els.push(el)});
+    var ip=page.querySelector(".ipcard");if(ip)els.push(ip);
+    var mq=page.querySelector(".marquee");if(mq)els.push(mq);
+  }else{
+    page.querySelectorAll(".sec-head .kicker,.sec-head h2.sec,.sec-head p.lede,.console-bar,.chan,.consist,ul.deductions,.score-limit,.prev-note,.snap .cell,details.more,.tables .card,.tool,.how .step,.articles article,#learnH,.faq h2.sec,.faq details,.origin,.globe-panel,footer")
+      .forEach(function(el){els.push(el)});
+  }
+  var items=els.map(function(el,i){return {el:el,kind:kindOf(el),order:i,cardIndex:-1,chipIndex:-1,lagIn:100,lagRev:0}});
+  var cards=0,chips=0;
+  items.forEach(function(it){
+    if(it.kind==="card"||it.kind==="chip")it.cardIndex=cards++;
+    if(it.kind==="chip")it.chipIndex=chips++;
+  });
+  items.forEach(function(it){
+    if(it.kind==="title"||it.kind==="kicker"){it.lagIn=0;it.lagRev=100}
+    else if(it.kind==="body"){it.lagIn=100;it.lagRev=0}
+    else if(it.kind==="card"||it.kind==="chip"){
+      it.lagIn=Math.min(it.cardIndex*150,300);               /* cards 0 / 150 / 300 */
+      it.lagRev=Math.min((cards-1-it.cardIndex)*150,300);    /* reversed: lower leads */
+    }
+    else if(it.kind==="globe"){it.lagIn=150;it.lagRev=0}
+    else if(it.kind==="decor"){it.lagIn=150;it.lagRev=0}
+    else{it.lagIn=100;it.lagRev=0}
+  });
+  return items;
+}
+function lettersOf(page){return Array.prototype.slice.call(page.querySelectorAll(".g-letter"))}
+/* glide-then-settle: f(t)=1-1.506t to 0.47s, then 0.293*e^(-(t-.47)/.232) */
+function glideFrames(reverse,pose){
+  var frames=[],H=window.innerHeight;
+  for(var k=0;k<=54;k++){
+    var t=k/54*1.8;
+    var f=(k===54)?0:(t<0.47?1-1.506*t:0.293*Math.exp(-(t-0.47)/0.232));
+    var off=(reverse?1-f:f)*H;
+    var op=reverse?(pose.opacity+(1-pose.opacity)*(k/54)):1;
+    frames.push({transform:tf(pose.x,pose.y+off,pose.sx,pose.sy),opacity:op,offset:k/54});
+  }
+  return frames;
+}
+/* ---------- forward: masked exit, glide-settle entrance ---------- */
+function exitForward(items,page){
+  var side=isRTL()?-1:1;
+  items.forEach(function(it){
+    var el=it.el,pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
+    var h=el.offsetHeight||0,tx=0,ty=36,op=0,delay=Math.min(it.order*20,240),dur=260,ease=CIN;
+    if(it.kind==="title"){ty=-h*1.12;op=1;delay=0;dur=280}
+    else if(it.kind==="kicker"){ty=-h*1.12;op=1;delay=0;dur=280}
+    else if(it.kind==="body"){ty=h*1.12;op=1;delay=50;dur=250}
+    else if(it.kind==="chip"){ty=h*1.12;op=1}
+    else if(el.classList.contains("ipcard")){ty=48;op=0;delay=Math.max(delay,320);dur=320}
+    else if(it.kind==="globe"){ty=0;op=0;delay=0;dur=460;ease=COUT}
+    else if(it.kind==="decor"){tx=side*140;ty=0;op=0;delay=20;dur=560}
+    animateEl(el,[{transform:tf(pose.x,pose.y,pose.sx,pose.sy),opacity:pose.opacity},
+                  {transform:tf(tx,ty),opacity:op}],{delay:delay,duration:dur,easing:ease});
+  });
+  lettersOf(page).forEach(function(el,i){
+    var pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
+    animateEl(el,[{transform:tf(pose.x,pose.y,pose.sx,pose.sy),opacity:pose.opacity},
+                  {transform:tf(0,(el.offsetHeight||0)*1.18),opacity:0}],
+              {delay:i*65,duration:450,easing:CIN});
+  });
+}
+function entranceForward(items,page){
+  items.forEach(function(it){
+    var el=it.el;settleEl(el);el.classList.add("choreo");
+    if(it.kind==="globe"){
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:180+it.lagIn,duration:1150,easing:COUT});
+    }else{
+      animateEl(el,glideFrames(false,{x:0,y:0,sx:1,sy:1,opacity:1}),
+                {delay:180+it.lagIn,duration:1800,easing:"linear"});
+    }
+  });
+  lettersOf(page).forEach(function(el,i){
+    settleEl(el);el.classList.add("choreo");
+    animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
+              {delay:680+LETTER_DELAYS[i]*0.5,duration:450,easing:COUT});
+  });
+}
+/* ---------- reverse: mirrored exit, masked entrance replay ---------- */
+function exitReverse(items,page){
+  items.forEach(function(it){
+    var el=it.el,pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
+    if(it.kind==="globe"){
+      animateEl(el,[{opacity:pose.opacity},{opacity:0}],{delay:0,duration:650,easing:COUT});
+    }else{
+      animateEl(el,glideFrames(true,pose),{delay:it.lagRev,duration:1800,easing:"linear"});
+    }
+  });
+  lettersOf(page).forEach(function(el,i){
+    var pose=poseOf(el);cancelEl(el);clearEl(el);el.classList.add("choreo");
+    animateEl(el,glideFrames(true,pose),{delay:(6-i)*40,duration:1800,easing:"linear"});
+  });
+}
+function entranceReverse(items,page){
+  var side=isRTL()?-1:1;
+  items.forEach(function(it){
+    var el=it.el;settleEl(el);el.classList.add("choreo");
+    if(it.kind==="kicker")
+      animateEl(el,[{transform:"translateY(-112%)"},{transform:"translateY(0)"}],{delay:800,duration:340,easing:COUT});
+    else if(it.kind==="title")
+      animateEl(el,[{transform:"translateY(-104%)"},{transform:"translateY(0)"}],{delay:995,duration:700,easing:COUT});
+    else if(it.kind==="body")
+      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:1025,duration:650,easing:COUT});
+    else if(it.kind==="chip")
+      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:900+it.chipIndex*55,duration:380,easing:COUT});
+    else if(el.classList.contains("ipcard"))
+      animateEl(el,[{transform:"translateY(104%)"},{transform:"translateY(0)"}],{delay:1025,duration:650,easing:COUT});
+    else if(it.kind==="globe")
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:900,duration:750,easing:COUT});
+    else if(it.kind==="decor")
+      animateEl(el,[{transform:tf(side*140,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:900,duration:650,easing:COUT});
+    else
+      animateEl(el,[{transform:"translateY(30px)",opacity:0},{transform:"translateY(0)",opacity:1}],
+                {delay:900+Math.min(it.order*45,270),duration:520,easing:COUT});
+  });
+  lettersOf(page).forEach(function(el,i){
+    settleEl(el);el.classList.add("choreo");
+    animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
+              {delay:950+LETTER_DELAYS[i]*0.55,duration:450,easing:COUT});
+  });
+}
+/* ---------- intro choreography ---------- */
+function chromeEls(){
+  var els=[];
+  document.querySelectorAll("header.top .wordmark,header.top .live-ind,nav.anchors a,.lang-switch,#rerunTop,.sidenav a,.pn-btn,#toTop")
+    .forEach(function(el){els.push(el)});
+  return els;
+}
+function settleChrome(){
+  chromeEls().forEach(settleEl);
+  document.body.classList.remove("intro");
+}
+function chromeIntro(){
+  document.querySelectorAll("header.top .wordmark,header.top .live-ind").forEach(function(el){
+    settleEl(el);
+    animateEl(el,[{transform:"translateY(-10px)",opacity:0},{transform:"translateY(0)",opacity:1}],{delay:80,duration:450,easing:COUT});
+  });
+  document.querySelectorAll("nav.anchors a").forEach(function(el,i){
+    settleEl(el);
+    animateEl(el,[{transform:"translateY(-112%)",opacity:1},{transform:"translateY(0)",opacity:1}],
+              {delay:100+i*100,duration:300,easing:COUT});
+  });
+  document.querySelectorAll(".lang-switch,#rerunTop").forEach(function(el){
+    settleEl(el);
+    animateEl(el,[{opacity:0},{opacity:1}],{delay:530,duration:200,easing:"linear"});
+  });
+  document.querySelectorAll(".sidenav a,.pn-btn,#toTop").forEach(function(el,i){
+    settleEl(el);
+    animateEl(el,[{transform:"translateY(8px)",opacity:0},{transform:"translateY(0)",opacity:1}],
+              {delay:600+i*45,duration:400,easing:COUT});
+  });
+}
+function introChoreo(page){
+  var side=isRTL()?-1:1;
+  itemsFor(page).forEach(function(it){
+    var el=it.el;settleEl(el);el.classList.add("choreo");
+    if(it.kind==="kicker")
+      animateEl(el,[{transform:"translateY(-112%)"},{transform:"translateY(0)"}],{delay:300,duration:350,easing:COUT});
+    else if(it.kind==="title")
+      animateEl(el,[{transform:"translateY(-104%)"},{transform:"translateY(0)"}],{delay:390,duration:950,easing:COUT});
+    else if(it.kind==="body")
+      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:COUT});
+    else if(it.kind==="chip")
+      animateEl(el,[{transform:"translateY(112%)"},{transform:"translateY(0)"}],{delay:730+it.chipIndex*70,duration:220,easing:COUT});
+    else if(el.classList.contains("ipcard"))
+      animateEl(el,[{transform:"translateY(104%)"},{transform:"translateY(0)"}],{delay:450,duration:900,easing:COUT});
+    else if(it.kind==="globe")
+      animateEl(el,[{opacity:0},{opacity:1}],{delay:570,duration:850,easing:COUT});
+    else if(it.kind==="decor")
+      animateEl(el,[{transform:tf(side*90,0),opacity:0},{transform:tf(0,0),opacity:1}],{delay:700,duration:700,easing:COUT});
+    else if(it.kind==="card")
+      animateEl(el,[{transform:"translateY(28px)",opacity:0},{transform:"translateY(0)",opacity:1}],
+                {delay:570+Math.min(it.cardIndex*90,270),duration:560,easing:COUT});
+    else
+      animateEl(el,[{transform:"translateY(22px)",opacity:0},{transform:"translateY(0)",opacity:1}],{delay:570,duration:500,easing:COUT});
+  });
+  lettersOf(page).forEach(function(el,i){
+    settleEl(el);el.classList.add("choreo");
+    animateEl(el,[{transform:"translateY(.06em)",opacity:0},{transform:"translateY(0)",opacity:1}],
+              {delay:630+LETTER_DELAYS[i],duration:450,easing:COUT});
+  });
+}
+function cleanupIntro(page){
+  settleChrome();
+  itemsFor(page).forEach(function(it){settleEl(it.el)});
+  lettersOf(page).forEach(settleEl);
+  page.classList.remove("masks-on");
+  page.inert=false;
+  setBackdrop(pageIdx);
+}
+function startIntro(){
+  if(introStarted)return;introStarted=true;
+  var page=pageEl(pageIdx);
+  document.documentElement.classList.remove("pre");
+  if(reducedMq.matches||!page||!page.animate){setBackdrop(pageIdx);applyPage();return}
+  introToken++;var token=introToken;
+  document.body.classList.add("intro");
+  page.classList.add("masks-on");
+  page.inert=true;
+  introLockUntil=performance.now()+1450; /* scroll locked while the scene settles */
+  var target=backdropPose(pageIdx);
+  [backdropEl,starsEl].forEach(function(el){
+    if(!el)return;cancelEl(el);
+    animateEl(el,[{transform:tf(0,0,1.3,1.3),opacity:1},
+                  {transform:tf(target.x,target.y,target.s,target.s),opacity:1}],
+              {delay:0,duration:1350,easing:QOUT});
+  });
+  chromeIntro();
+  introChoreo(page);
+  introUnlockTimer=setTimeout(function(){
+    if(token!==introToken)return;
+    page.inert=false;introLockUntil=0;drainPending();
+  },1450);
+  introTimer=setTimeout(function(){
+    if(token!==introToken)return;
+    cleanupIntro(page);
+  },1780);
+}
+function scheduleIntro(){
+  if(reducedMq.matches){startIntro();return}
+  var started=false;
+  function go(){if(!started){started=true;startIntro()}}
+  setTimeout(go,2500); /* failsafe: the intro starts anyway */
+  var fonts=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  Promise.race([fonts,new Promise(function(r){setTimeout(r,700)})])
+    .then(function(){requestAnimationFrame(function(){requestAnimationFrame(go)})});
+}
+/* ---------- state switching ---------- */
 function syncChrome(){
   $("secNow").textContent="0"+(pageIdx+1)+" / 0"+PAGES.length;
   $("progress").style.width=((pageIdx+1)/PAGES.length*100)+"%";
@@ -1094,7 +1412,10 @@ function syncChrome(){
   try{history.replaceState(null,"","#"+PAGES[pageIdx])}catch(e){}
 }
 function applyPage(){
-  PAGES.forEach(function(id,i){var p=$(id);if(p){p.classList.toggle("active",i===pageIdx);p.classList.remove("under","sheet")}});
+  PAGES.forEach(function(id,i){
+    var p=$(id);
+    if(p){p.classList.toggle("active",i===pageIdx);p.classList.remove("leaving","entering","masks-on","masks-off");p.inert=false}
+  });
   syncChrome();
 }
 function scrollPageTo(id){
@@ -1104,74 +1425,74 @@ function scrollPageTo(id){
   while(n&&n!==page){top+=n.offsetTop;n=n.offsetParent}
   page.scrollTo({top:Math.max(0,top-84),behavior:reducedMq.matches?"auto":"smooth"});
 }
-function staggerIn(page,baseDelay){
-  if(!page||reducedMq.matches)return;
-  var kids=page.children,n=0;
-  for(var i=0;i<kids.length;i++){var k=kids[i];if(k.classList.contains("giant")||k.classList.contains("sheet-shade"))continue;k.style.setProperty("--pd",(baseDelay+Math.min(n,6)*90)+"ms");n++}
-  page.classList.remove("pg-in");void page.offsetWidth;page.classList.add("pg-in");
-  setTimeout(function(){page.classList.remove("pg-in")},baseDelay+Math.min(n,6)*90+700);
-}
 function drainPending(){
-  if(pendingTarget==null)return;
+  if(pendingTarget==null||pageLock||performance.now()<introLockUntil)return;
   var t=pendingTarget,inn=pendingInner;pendingTarget=null;pendingInner=null;
   if(t!==pageIdx)flipTo(t,inn);else if(inn)scrollPageTo(inn);
 }
+function endTransition(fromPage,toPage,fromItems,toItems,innerId){
+  fromItems.forEach(function(it){settleEl(it.el)});
+  toItems.forEach(function(it){settleEl(it.el)});
+  lettersOf(fromPage).forEach(settleEl);
+  lettersOf(toPage).forEach(settleEl);
+  setBackdrop(pageIdx);
+  fromPage.classList.remove("leaving","entering","masks-on","masks-off");
+  toPage.classList.remove("leaving","entering","masks-on","masks-off");
+  toPage.classList.add("active");
+  fromPage.inert=false;toPage.inert=false;
+  document.body.classList.remove("turning");
+  leanClear();
+  pageLock=false;
+  if(innerId)scrollPageTo(innerId);
+  drainPending();
+}
 function flipTo(to,innerId){
   var from=pageIdx,fromPage=pageEl(from),toPage=pageEl(to);
-  if(!fromPage||!toPage){pageIdx=to;applyPage();if(innerId)scrollPageTo(innerId);return}
+  if(!fromPage||!toPage){pageIdx=to;applyPage();setBackdrop(to);if(innerId)scrollPageTo(innerId);return}
   var fwd=to>from;
-  pageIdx=to;pageLock=true;syncChrome();
+  /* commit + cancel anything running (intro included) from its exact pose */
+  transitionToken++;introToken++;
+  clearTimeout(introTimer);clearTimeout(introUnlockTimer);introLockUntil=0;
+  document.documentElement.classList.remove("pre");
+  settleChrome();
+  pageIdx=to;syncChrome();
   if(reducedMq.matches){
     lockUntil=performance.now()+160;
-    PAGES.forEach(function(id,i){var p=$(id);if(p){p.classList.toggle("active",i===to);p.classList.remove("under","sheet")}});
-    pageLock=false;
+    applyPage();setBackdrop(to);
     if(innerId)scrollPageTo(innerId);
     drainPending();
     return;
   }
-  var sheet=fwd?fromPage:toPage,under=fwd?toPage:fromPage;
-  PAGES.forEach(function(id,i){var p=$(id);if(p&&p!==sheet&&p!==under)p.classList.remove("active","under","sheet")});
-  under.classList.remove("active","sheet");under.classList.add("under");
-  sheet.classList.remove("active","under");sheet.classList.add("sheet");
-  fromPage.style.transition="";toPage.style.transition="";under.style.transform="";under.style.filter="";
-  shadeEl.style.top=sheet.scrollTop+"px";shadeEl.style.height=sheet.clientHeight+"px";
-  sheet.appendChild(shadeEl);
-  var rtl=document.documentElement.dir==="rtl";
-  var sign=rtl?1:-1,gdir=rtl?"270deg":"90deg";
-  sheet.style.transform="rotateY("+(fwd?0:sign*108)+"deg)";sheet.style.opacity=fwd?"1":"0";sheet.style.filter=fwd?"brightness(1)":"brightness(.7)";
-  var DUR=950,t0=performance.now();
-  lockUntil=t0+DUR+120; /* the wheel stays swallowed until the page has landed and settled */
-  if(fwd)staggerIn(under,400); /* incoming content starts rising at the hinge moment, ~half-way through the turn */
-  function frame(now){
-    var p=Math.min(1,(now-t0)/DUR),ang,op,bright;
-    if(fwd){ang=sign*108*easeFlip(p);op=p<.7?1:1-(p-.7)/.3;bright=1+.07*Math.sin(Math.PI*p)-.32*Math.max(0,(p-.5)*2)}
-    else{ang=sign*108*(1-easeLand(p));op=p<.16?p/.16:1;bright=.7+.3*p}
-    sheet.style.transform="rotateY("+ang.toFixed(2)+"deg)";
-    sheet.style.opacity=op.toFixed(3);
-    sheet.style.filter="brightness("+bright.toFixed(3)+")";
-    var band=Math.cos(Math.min(Math.abs(ang)*Math.PI/180,Math.PI/2))*100;
-    var shA=.55*Math.pow(Math.sin(Math.PI*p),.8),dim=.16*Math.sin(Math.PI*p);
-    shadowEl.style.opacity="1";
-    shadowEl.style.background="linear-gradient("+gdir+", rgba(2,6,16,0) "+Math.max(0,band-30).toFixed(1)+"%, rgba(2,6,16,"+shA.toFixed(3)+") "+band.toFixed(1)+"%, rgba(2,6,16,0) "+Math.min(100,band+34).toFixed(1)+"%), linear-gradient(rgba(2,6,16,"+dim.toFixed(3)+"), rgba(2,6,16,"+dim.toFixed(3)+"))";
-    var fold=fwd?.5*Math.sin(Math.PI*Math.min(1,p*1.15)):.5*(1-p);
-    var sheen=.30*Math.sin(Math.PI*p),bpos=12+52*p;
-    var edge=fwd?.5*Math.sin(Math.PI*Math.min(1,p*1.2)):.4*(1-p);
-    shadeEl.style.background="linear-gradient("+gdir+", rgba(3,8,18,"+fold.toFixed(3)+") 0%, rgba(3,8,18,"+(fold*.4).toFixed(3)+") 22%, rgba(190,225,255,"+sheen.toFixed(3)+") "+bpos.toFixed(1)+"%, rgba(190,225,255,0) "+(bpos+20).toFixed(1)+"%, rgba(3,8,18,"+(edge*.45).toFixed(3)+") 74%, rgba(3,8,18,"+edge.toFixed(3)+") 100%)";
-    if(p<1){requestAnimationFrame(frame);return}
-    sheet.classList.remove("sheet");sheet.style.transform="";sheet.style.opacity="";sheet.style.filter="";
-    if(shadeEl.parentNode)shadeEl.parentNode.removeChild(shadeEl);
-    shadowEl.style.opacity="0";shadowEl.style.background="";
-    under.classList.remove("under");toPage.classList.add("active");
-    pageLock=false;
-    if(!fwd)staggerIn(toPage,320);
-    if(innerId)scrollPageTo(innerId);
-    drainPending();
+  pageLock=true;
+  lockUntil=performance.now()+2300+120; /* wheel swallowed until landed + settled */
+  document.body.classList.add("turning");
+  fromPage.classList.remove("active","entering");fromPage.classList.add("leaving");
+  toPage.classList.remove("active","leaving");toPage.classList.add("entering");
+  fromPage.inert=true;toPage.inert=true;
+  /* masks clip only the phase that needs them: forward exit / reverse entrance */
+  fromPage.classList.toggle("masks-on",fwd);fromPage.classList.toggle("masks-off",!fwd);
+  toPage.classList.toggle("masks-on",!fwd);toPage.classList.toggle("masks-off",fwd);
+  leanClear();
+  var backdropFrom=poseOf(backdropEl);
+  var fromItems=itemsFor(fromPage),toItems=itemsFor(toPage);
+  if(fwd){
+    exitForward(fromItems,fromPage);
+    entranceForward(toItems,toPage);
+    arcBackdrop(to,550,1700,backdropFrom);
+  }else{
+    exitReverse(fromItems,fromPage);
+    entranceReverse(toItems,toPage);
+    arcBackdrop(to,200,1700,backdropFrom);
   }
-  requestAnimationFrame(frame);
+  var token=transitionToken;
+  transitionTimer=setTimeout(function(){
+    if(token!==transitionToken)return;
+    endTransition(fromPage,toPage,fromItems,toItems,innerId);
+  },2300);
 }
 function goToPage(i,innerId){
   i=Math.max(0,Math.min(PAGES.length-1,i));
-  if(pageLock){pendingTarget=i;pendingInner=innerId||null;return}
+  if(pageLock||performance.now()<introLockUntil){pendingTarget=i;pendingInner=innerId||null;return}
   if(i===pageIdx){if(innerId)scrollPageTo(innerId);return}
   flipTo(i,innerId);
 }
@@ -1179,20 +1500,18 @@ $("nextBtn").addEventListener("click",function(){goToPage(pageIdx+1)});
 $("prevBtn").addEventListener("click",function(){goToPage(pageIdx-1)});
 $("toTop").addEventListener("click",function(){goToPage(0)});
 $("flyBtn").addEventListener("click",function(){goToPage(PAGES.indexOf("globeSec"));if(window.GlobeAPI)window.GlobeAPI.flyHome()});
-/* wheel: one deliberate gesture = exactly one page turn.
-   Deltas are normalised to px (line mode ×40, page mode ×page height) and
-   accumulated to a 90px threshold — below one mouse notch, above a trackpad
-   twitch — so the smallest nudge never turns a page. After a turn fires, a
-   peak-latch absorbs every later event weaker than the firing gesture (the
-   decaying macOS momentum tail) until a stronger event, a direction change
-   or 160ms of silence proves a new gesture. While a turn runs and for
-   120ms after it lands, wheel input is swallowed whole and never queued,
-   so a turn can never chain into a second one. A fling that is still
-   scrolling the page's own content into the edge is absorbed too: the
-   accumulator only starts once the content has rested at the edge for
-   140ms. While the accumulator builds, the page leans a few degrees toward
-   the turn with a fold shade, so the gesture feels analog; if it dies
-   below the threshold, the lean springs back and nothing turns. */
+/* wheel: one deliberate gesture = exactly one state switch. Deltas are
+   normalised to px (line mode x40, page mode x page height) and accumulated
+   to a 90px threshold — below one mouse notch, above a trackpad twitch — so
+   the smallest nudge never switches. After a switch fires, a peak-latch
+   absorbs every later event weaker than the firing gesture (the decaying
+   momentum tail) until a stronger event, a direction change or 160ms of
+   silence proves a new gesture. While a transition runs, wheel input is
+   swallowed whole and never queued. A fling still scrolling the state's own
+   content into the edge is absorbed: the accumulator only starts once the
+   content has rested at the edge for 140ms. While it builds, an edge shade
+   (and a slight content nudge, never on the globe state) shows the gesture
+   gathering; if it dies below threshold, it springs back. */
 var wheelAcc=0,wheelPeak=0,wheelLatched=false,wheelDir=0,wheelLastT=0,pageScrollT=0,leanTimer=0;
 bookEl.addEventListener("scroll",function(){pageScrollT=performance.now()},{capture:true,passive:true});
 function normWheelY(e,page){
@@ -1201,78 +1520,92 @@ function normWheelY(e,page){
   else if(e.deltaMode===2)d*=(page?page.clientHeight:window.innerHeight);
   return d;
 }
-function leanApply(acc){
+function leanApply(frac){
   if(reducedMq.matches)return;
-  var page=pageEl(pageIdx);if(!page||pageLock)return;
-  var frac=Math.max(-1,Math.min(1,acc/90)),a=Math.abs(frac);
-  var rtl=document.documentElement.dir==="rtl",sign=rtl?1:-1;
-  var ang=sign*(frac>=0?9:-5)*frac; /* forward leans up to 9°, backward presses up to 5° */
-  page.style.transition="none";
-  page.style.transformOrigin=rtl?"100% 50%":"0% 50%";
-  page.style.transform="rotateY("+ang.toFixed(2)+"deg)";
-  page.style.filter="brightness("+(1-.09*a).toFixed(3)+")";
-  shadeEl.style.top=page.scrollTop+"px";shadeEl.style.height=page.clientHeight+"px";
-  if(shadeEl.parentNode!==page)page.appendChild(shadeEl);
-  shadeEl.style.background="linear-gradient("+(rtl?"270deg":"90deg")+", rgba(3,8,18,"+(.34*a).toFixed(3)+") 0%, rgba(3,8,18,0) 55%)";
+  var f=Math.max(-1,Math.min(1,frac)),a=Math.abs(f);
+  edgeShade.style.transition="none";
+  edgeShade.style.background=f>=0
+    ?"linear-gradient(to top, rgba(49,215,245,.30), rgba(49,215,245,0) 24%)"
+    :"linear-gradient(to bottom, rgba(49,215,245,.30), rgba(49,215,245,0) 24%)";
+  edgeShade.style.opacity=(a*0.9).toFixed(3);
+  if(PAGES[pageIdx]!=="globeSec"){
+    trackEl.style.transition="none";
+    trackEl.style.transform="translateY("+(-f*10).toFixed(2)+"px)";
+  }
   clearTimeout(leanTimer);leanTimer=setTimeout(leanReset,190);
 }
 function leanReset(){
   clearTimeout(leanTimer);
-  var page=pageEl(pageIdx);if(!page||page.classList.contains("sheet"))return;
-  if(!page.style.transform){if(shadeEl.parentNode===page)page.removeChild(shadeEl);return}
-  page.style.transition="transform .38s cubic-bezier(.22,1,.36,1),filter .38s cubic-bezier(.22,1,.36,1)";
-  page.style.transform="";page.style.filter="";
-  setTimeout(function(){page.style.transition="";if(shadeEl.parentNode===page)page.removeChild(shadeEl)},400);
+  edgeShade.style.transition="opacity .38s "+COUT;
+  edgeShade.style.opacity="0";
+  trackEl.style.transition="transform .38s "+COUT;
+  trackEl.style.transform="";
+  setTimeout(function(){trackEl.style.transition="";edgeShade.style.transition=""},400);
 }
-function leanClear(page){
+function leanClear(){
   clearTimeout(leanTimer);
-  if(!page)return;
-  page.style.transition="";page.style.transform="";page.style.filter="";
+  edgeShade.style.transition="";edgeShade.style.opacity="0";
+  trackEl.style.transition="";trackEl.style.transform="";
 }
 bookEl.addEventListener("wheel",function(e){
   if(e.ctrlKey||e.metaKey)return; /* pinch-zoom and the globe's Ctrl+zoom keep working */
+  var now=performance.now();
+  if(pageLock||now<introLockUntil){e.preventDefault();return}
   var page=pageEl(pageIdx);if(!page)return;
-  var now=performance.now(),d=normWheelY(e,page);
+  var d=normWheelY(e,page);
   if(!d)return;
   var dir=d>0?1:-1,mag=Math.abs(d);
   if(now-wheelLastT>160||(wheelDir&&dir!==wheelDir)){wheelAcc=0;wheelPeak=0;wheelLatched=false;leanReset()}
   wheelLastT=now;wheelDir=dir;
   var atTop=page.scrollTop<=1,atBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
-  if(dir>0?!atBottom:!atTop){wheelAcc=0;leanReset();return} /* inside the page: native scroll */
+  if(dir>0?!atBottom:!atTop){wheelAcc=0;leanReset();return} /* inside the state: native scroll */
   e.preventDefault();
-  if(now-pageScrollT<140){wheelAcc=0;leanReset();return} /* content just slammed into the edge: absorb the fling */
-  if(now<lockUntil)return; /* a turn is running or settling: swallow, never queue */
+  if(now-pageScrollT<140){wheelAcc=0;leanReset();return} /* content just slammed into the edge: absorb */
+  if(now<lockUntil)return; /* landed and settling: swallow, never queue */
   if(wheelLatched){
     if(mag<=wheelPeak)return; /* momentum tail of the gesture that fired */
-    wheelLatched=false;wheelAcc=0;wheelPeak=mag; /* stronger than the firing gesture: a new deliberate flick */
+    wheelLatched=false;wheelAcc=0;wheelPeak=mag; /* stronger: a new deliberate flick */
   }else if(mag>wheelPeak)wheelPeak=mag;
   wheelAcc+=d;
   if(Math.abs(wheelAcc)>=90){
-    wheelAcc=0;wheelLatched=true;leanClear(page);
+    wheelAcc=0;wheelLatched=true;leanClear();
     goToPage(pageIdx+dir);
-  }else leanApply(wheelAcc);
+  }else leanApply(wheelAcc/90);
 },{passive:false});
-/* touch: a swipe that starts at a page edge turns the page */
-var tsY=0,tsTop=false,tsBottom=false,tsMulti=false;
+/* touch: a swipe over 30px that starts at a state edge switches state;
+   swipes starting on the globe or on controls belong to them */
+var tsY=0,tsTop=false,tsBottom=false,tsMulti=false,tsExcluded=false;
 bookEl.addEventListener("touchstart",function(e){
   if(e.touches.length>1){tsMulti=true;return}
   tsMulti=false;tsY=e.touches[0].clientY;
+  tsExcluded=!!(e.target.closest&&e.target.closest("#globeCanvas,.globe-controls,button,a,input,select,textarea,summary,label"));
   var page=pageEl(pageIdx);if(!page)return;
   tsTop=page.scrollTop<=1;tsBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
 },{passive:true});
+bookEl.addEventListener("touchmove",function(e){
+  if(tsMulti||tsExcluded)return;
+  if(pageLock||performance.now()<introLockUntil){e.preventDefault();return}
+  var dy=tsY-e.touches[0].clientY;
+  if((dy>8&&tsBottom)||(dy<-8&&tsTop)){e.preventDefault();leanApply(dy/90)}
+},{passive:false});
 bookEl.addEventListener("touchend",function(e){
-  if(tsMulti)return;
+  if(tsMulti||tsExcluded){leanReset();return}
+  if(pageLock||performance.now()<introLockUntil){leanReset();return}
   var dy=tsY-e.changedTouches[0].clientY;
-  if(dy>70&&tsBottom)goToPage(pageIdx+1);
-  else if(dy<-70&&tsTop)goToPage(pageIdx-1);
+  leanClear();
+  if(dy>30&&tsBottom)goToPage(pageIdx+1);
+  else if(dy<-30&&tsTop)goToPage(pageIdx-1);
 },{passive:true});
-/* keyboard: arrows scroll inside the page first, then turn it */
+bookEl.addEventListener("touchcancel",function(){leanReset()},{passive:true});
+/* keyboard: arrows scroll inside the state first, then switch it */
 document.addEventListener("keydown",function(e){
   var t=e.target;
   if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
   if(e.key===" "&&t&&(t.tagName==="BUTTON"||t.tagName==="A"||t.tagName==="SUMMARY"))return;
+  var navKey=(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="PageDown"||e.key==="PageUp"||e.key===" "||e.key==="Home"||e.key==="End");
+  if(!navKey)return;
+  if(pageLock||performance.now()<introLockUntil){e.preventDefault();return}
   var page=pageEl(pageIdx);if(!page)return;
-  if(e.repeat&&pageLock)return; /* a held key must not queue turn after turn */
   var atTop=page.scrollTop<=1,atBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-2;
   if(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" "){
     if(atBottom){e.preventDefault();goToPage(pageIdx+1)}
@@ -1283,7 +1616,7 @@ document.addEventListener("keydown",function(e){
   }else if(e.key==="Home"){e.preventDefault();goToPage(0)}
   else if(e.key==="End"){e.preventDefault();goToPage(PAGES.length-1)}
 });
-/* every in-page anchor becomes a page turn (plus an inner jump when needed) */
+/* every in-page anchor becomes a state switch (plus an inner jump when needed) */
 document.querySelectorAll('a[href^="#"]').forEach(function(a){
   a.addEventListener("click",function(e){
     var id=a.getAttribute("href").slice(1);if(!id)return;
@@ -1291,16 +1624,16 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     for(var i=0;i<PAGES.length;i++){var p=$(PAGES[i]);if(p===el){e.preventDefault();goToPage(i);return}if(p.contains(el)){e.preventDefault();goToPage(i,id);return}}
   });
 });
-/* open on the page named by the URL hash, if any */
+/* open on the state named by the URL hash, if any, then run the intro */
 (function initBook(){
   var h=(location.hash||"").slice(1),idx=0,inner=null;
   if(h){var el=document.getElementById(h);if(el){for(var i=0;i<PAGES.length;i++){var p=$(PAGES[i]);if(p===el){idx=i;break}if(p.contains(el)){idx=i;inner=h;break}}}}
   pageIdx=idx;
-  trackEl.style.transition="none";
   applyPage();
-  requestAnimationFrame(function(){trackEl.style.transition=""});
-  if(inner)setTimeout(function(){scrollPageTo(inner)},120);
+  if(inner)setTimeout(function(){scrollPageTo(inner)},1600);
+  scheduleIntro();
 })();
+
 
 /* boot: restore the saved language choice so a refresh keeps it */
 try{var savedLang=window.localStorage.getItem("pc-lang");if(savedLang==="en"||savedLang==="fa")applyLang(savedLang)}catch(e){}
@@ -1426,7 +1759,8 @@ function draw(now){
 var lastT=0;
 function loop(now){
   requestAnimationFrame(loop);
-  if(!inView||document.hidden)return;
+  var pg=stage.closest?stage.closest('.page'):null;
+  if(!inView||document.hidden||(pg&&!pg.classList.contains('active')&&!pg.classList.contains('entering')&&!pg.classList.contains('leaving')))return;
   var dt=Math.min(80,now-(lastT||now));lastT=now;
   if(tRotLon!=null){
     var d=normLon(tRotLon-rotLon);

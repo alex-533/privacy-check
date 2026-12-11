@@ -6,11 +6,11 @@
 var CACHE = "privacy-check-v1";
 var CORE = [
   "privacy-check.html",
-  "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(
