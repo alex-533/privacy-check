@@ -3,7 +3,7 @@
    opens offline. Live lookups (IP, DNS, geolocation APIs, fonts, globe
    borders) are cross-origin and always go to the network — a privacy
    report is never served stale. */
-var CACHE = "privacy-check-v7";
+var CACHE = "privacy-check-v8";
 var CORE = [
   "privacy-check.html",
   "manifest.webmanifest",
@@ -12,7 +12,8 @@ var CORE = [
   "icon-maskable-512.png",
   "apple-touch-icon.png",
   "./observatory-a.webp",
-  "./observatory-b.webp"
+  "./observatory-b.webp",
+  "./observatory-arc.mp4"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -31,6 +32,7 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  if (e.request.headers.has("range")) return; /* video scrub seeks go to network/cache natively */
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; /* network only */
   e.respondWith(
